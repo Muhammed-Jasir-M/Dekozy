@@ -1,6 +1,5 @@
 import 'package:aurakart/bindings/general_bindings.dart';
-import 'package:aurakart/common/widgets/custom_shapes/container/circular_container.dart';
-import 'package:aurakart/features/authentication/screens/onboarding/onboarding.dart';
+import 'package:aurakart/features/authentication/screens/splash/animated_splash.dart';
 import 'package:aurakart/routes/app_routes.dart';
 import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/loaders/circular_loader.dart';
@@ -21,6 +20,7 @@ class MyApp extends StatelessWidget {
       theme: AAppTheme.lightTheme,
       darkTheme: AAppTheme.darkTheme,
       initialBinding: GeneralBindings(),
+      home: const AnimatedSplashScreen(),
       getPages: AppRoutes.pages,
     );
   }

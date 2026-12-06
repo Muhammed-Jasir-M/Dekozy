@@ -2,10 +2,12 @@ import 'package:aurakart/common/widgets/success_screen/success_screen.dart';
 import 'package:aurakart/data/repositories/order/order_repository.dart';
 import 'package:aurakart/data/repositories/authentication/authentication_repository.dart';
 import 'package:aurakart/features/personalization/controllers/address_controller.dart';
+import 'package:aurakart/features/personalization/screens/address/add_new_address.dart';
 import 'package:aurakart/features/shop/controllers/stripe_payment_controller.dart';
 import 'package:aurakart/features/shop/controllers/product/cart_controller.dart';
 import 'package:aurakart/features/shop/controllers/product/checkout_controller.dart';
 import 'package:aurakart/features/shop/models/order_model.dart';
+import 'package:aurakart/features/shop/screens/order/order_confirmation.dart';
 import 'package:aurakart/navigation_menu.dart';
 import 'package:aurakart/utils/constants/enums.dart';
 import 'package:aurakart/utils/constants/image_strings.dart';
@@ -47,12 +49,13 @@ class OrderController extends GetxController {
           'Processing your order', AImages.pencilAnimaton);
 
       // Get user authentication Id
-      final userId = AuthenticationRepository.instance.authUser!.uid;
+      final authUser = AuthenticationRepository.instance.authUser;
+      final userId = authUser?.uid ?? '';
 
       if (userId.isEmpty) {
         AFullScreenLoader.stopLoading();
         ALoaders.errorSnackBar(
-            title: 'Invalid User', message: 'User not found.');
+            title: 'Sign in required', message: 'Please sign in to place an order.');
         return;
       }
       if (cartController.cartItems.isEmpty) {
@@ -64,20 +67,27 @@ class OrderController extends GetxController {
         return;
       }
 
-      if (!addressController.selectedAddress.value.selectedAddress ||
-          addressController.selectedAddress.value.id.isEmpty) {
+      if (addressController.selectedAddress.value.id.isEmpty) {
+        final addresses = await addressController.getAllUserAddress();
+        if (addressController.selectedAddress.value.id.isEmpty &&
+            addresses.isNotEmpty) {
+          addressController.selectedAddress.value = addresses.first;
+        }
+      }
+
+      if (addressController.selectedAddress.value.id.isEmpty) {
         AFullScreenLoader.stopLoading();
         ALoaders.warningSnackBar(
-          title: 'Select Address',
-          message: 'Please select a address',
+          title: 'Delivery Address Required',
+          message: 'Please add a delivery address to continue.',
         );
+        Get.to(() => const AddNewAddressscreen());
         return;
       }
 
-      final paymentController = Get.put(StripePaymentController());
-
-      // Process payment first.
+      // Process payment first if Stripe is selected.
       if (selectedPaymentMethod == 'Stripe') {
+        final paymentController = Get.put(StripePaymentController());
         await paymentController.makeStripePayment(
             amount: totalAmount.toString(), currency: 'inr');
 
@@ -110,15 +120,11 @@ class OrderController extends GetxController {
       // Update the cart status
       cartController.clearCart();
 
-      // Show Success screen
-      Get.offAll(
-        () => SuccessScreen(
-          image: AImages.orderCompletedAnimation,
-          title: 'Order Successfully Placed!',
-          subTitle: 'Your item will be shipped soon!',
-          onPressed: () => Get.offAll(() => const NavigationMenu()),
-        ),
-      );
+      // Stop loader before navigating
+      AFullScreenLoader.stopLoading();
+
+      // Show Order Confirmation screen
+      Get.offAll(() => OrderConfirmationScreen(order: order));
     } catch (e) {
       AFullScreenLoader.stopLoading();
       ALoaders.errorSnackBar(title: 'Oh Snap!', message: e.toString());

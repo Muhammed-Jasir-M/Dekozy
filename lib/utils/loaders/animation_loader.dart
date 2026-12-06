@@ -1,18 +1,8 @@
-import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
-/// A widget for displaying an animated loading indicator with optional text and action button.
+/// Clean state/loader widget rendering Dekozy's custom GIF/PNG illustrations.
 class AAnimationLoaderWidget extends StatelessWidget {
-  /// Default constructor for the TAnimationLoaderWidget.
-
-  /// Parameters:
-  ///   - text: The text to be displayed below the animation.
-  ///   - animation: The path to the Lottie animation file.
-  ///   - showAction: Whether to show an action button below the text.
-  ///   - actionText: The text to be displayed on the action button.
-  ///   - onActionPressed: Callback function to be executed when the action button is pressed.
   const AAnimationLoaderWidget({
     super.key,
     required this.text,
@@ -31,38 +21,40 @@ class AAnimationLoaderWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Lottie.asset(
-            animation,
-            width: MediaQuery.of(context).size.width * 0.8,
-          ), // Display Lottie animation
-          const SizedBox(height: ASizes.defaultSpace),
-          Text(
-            text,
-            style: Theme.of(context).textTheme.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: ASizes.defaultSpace),
-          showAction
-              ? SizedBox(
-                  width: 250,
-                  child: OutlinedButton(
-                    onPressed: onActionPressed,
-                    style:
-                        OutlinedButton.styleFrom(backgroundColor: AColors.dark),
-                    child: Text(
-                      actionText!,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodyMedium!
-                          .apply(color: AColors.light),
-                    ),
-                  ),
-                )
-              : const SizedBox(),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: ASizes.defaultSpace),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: Image.asset(
+                animation,
+                width: 132,
+                height: 132,
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              text,
+              style: Theme.of(context).textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+            if (showAction && actionText != null) ...[
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: onActionPressed,
+                style: ElevatedButton.styleFrom(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                ),
+                child: Text(actionText!),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

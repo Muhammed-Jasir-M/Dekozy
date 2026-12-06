@@ -1,9 +1,8 @@
 import 'package:aurakart/features/authentication/controllers/onboarding/onboarding_controller.dart';
 import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
-import 'package:aurakart/utils/device/device_utility.dart';
-import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 class OnBoardingNextButton extends StatelessWidget {
@@ -11,20 +10,30 @@ class OnBoardingNextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final darkMode = AHelperFunctions.isDarkMode(context);
+    final controller = OnBoardingController.instance;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
-    return Positioned(
-      right: ASizes.defaultSpace,
-      bottom: ADeviceUtils.getBottomNavigationBarHeight(),
-      child: ElevatedButton(
-        onPressed: () => OnBoardingController.instance.nextPage(),
+    return Obx(() {
+      final isLast = controller.currentPageIndex.value == 2;
+      return ElevatedButton(
+        onPressed: () => controller.nextPage(),
         style: ElevatedButton.styleFrom(
-          shape: const CircleBorder(),
-          foregroundColor: darkMode ? AColors.dark : AColors.dark,
-          backgroundColor: darkMode ? AColors.primary : AColors.primary,
+          backgroundColor: dark ? AColors.primaryDark : AColors.buttonPrimary,
+          foregroundColor: AColors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 15),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(ASizes.buttonRadius),
+          ),
         ),
-        child: const Icon(Iconsax.arrow_right_3),
-      ),
-    );
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(isLast ? 'Get Started' : 'Next'),
+            const SizedBox(width: 8),
+            const Icon(Iconsax.arrow_right_3, size: 18),
+          ],
+        ),
+      );
+    });
   }
 }

@@ -4,7 +4,6 @@ import 'package:aurakart/common/widgets/shimmers/shimmer.dart';
 import 'package:aurakart/features/shop/models/brand_model.dart';
 import 'package:aurakart/features/shop/screens/brand/brand_products.dart';
 import 'package:aurakart/utils/constants/colors.dart';
-import 'package:aurakart/utils/constants/image_strings.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -25,28 +24,28 @@ class ABrandShowcase extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final darkMode = AHelperFunctions.isDarkMode(context);
+
     return InkWell(
+      borderRadius: BorderRadius.circular(ASizes.cardRadiusLg),
       onTap: () => Get.to(() => BrandProducts(brand: brand)),
       child: ARoundedContainer(
         showBorder: true,
-        borderColor: AColors.darkGrey,
-        backgroundColor: Colors.transparent,
+        borderColor: darkMode ? AColors.borderDark : AColors.borderPrimary,
+        backgroundColor: darkMode ? AColors.darkContainer : AColors.white,
         padding: const EdgeInsets.all(ASizes.md),
         margin: const EdgeInsets.only(bottom: ASizes.spaceBtwItems),
         child: Column(
           children: [
-            // Brands with Product Count
             ABrandCard(
               showBorder: false,
               brand: brand,
               productCount: productCount,
             ),
             const SizedBox(height: ASizes.spaceBtwItems),
-
-            // Brand Top 3 Product Images
             Row(
               children: images
-                  .map((image) => brandTopProductImageWidget(image, context))
+                  .map((image) => _brandTopProductImageWidget(image, context))
                   .toList(),
             ),
           ],
@@ -56,20 +55,20 @@ class ABrandShowcase extends StatelessWidget {
   }
 }
 
-Widget brandTopProductImageWidget(String image, context) {
+Widget _brandTopProductImageWidget(String image, BuildContext context) {
+  final darkMode = AHelperFunctions.isDarkMode(context);
   return Expanded(
     child: ARoundedContainer(
-      height: 100,
-      backgroundColor: AHelperFunctions.isDarkMode(context)
-          ? AColors.darkerGrey
-          : AColors.grey,
-      margin: const EdgeInsets.only(right: ASizes.sm),
-      padding: const EdgeInsets.all(ASizes.md),
+      height: 92,
+      radius: ASizes.cardRadiusSm,
+      backgroundColor: darkMode ? AColors.dark : AColors.lightContainer,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.all(ASizes.sm),
       child: CachedNetworkImage(
         fit: BoxFit.contain,
         imageUrl: image,
         progressIndicatorBuilder: (context, url, downloadprogress) =>
-            const AShimmerEffect(width: 100, height: 100),
+            const AShimmerEffect(width: 90, height: 90),
         errorWidget: (context, url, error) => const Icon(Icons.error),
       ),
     ),

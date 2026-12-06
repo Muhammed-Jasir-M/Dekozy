@@ -18,6 +18,10 @@ class ThemeController extends GetxController {
     if (stored != null) {
       isDarkMode.value = stored;
       Get.changeThemeMode(stored ? ThemeMode.dark : ThemeMode.light);
+    } else {
+      isDarkMode.value =
+          WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.dark;
     }
   }
 

@@ -1,7 +1,6 @@
 import 'package:aurakart/data/repositories/authentication/authentication_repository.dart';
 import 'package:aurakart/features/personalization/models/address_model.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class AddressRepository extends GetxController {
@@ -19,7 +18,7 @@ class AddressRepository extends GetxController {
 
       final result =
           await _db.collection('Users').doc(userId).collection('Addresses').get();
-          
+
       return result.docs
           .map((documentSnapshot) =>
               AddressModel.fromDocumentSnapshot(documentSnapshot))
@@ -44,7 +43,7 @@ class AddressRepository extends GetxController {
     }
   }
 
-  /// Store new User order
+  /// Store new User address
   Future<String> addAddress(AddressModel address) async {
     try {
       final userId = AuthenticationRepository.instance.authUser!.uid;
@@ -58,6 +57,21 @@ class AddressRepository extends GetxController {
       return currentAddress.id;
     } catch (e) {
       throw 'Something went wrong while saving address Information. Try again Later';
+    }
+  }
+
+  /// Update existing User address
+  Future<void> updateAddress(AddressModel address) async {
+    try {
+      final userId = AuthenticationRepository.instance.authUser!.uid;
+      await _db
+          .collection('Users')
+          .doc(userId)
+          .collection('Addresses')
+          .doc(address.id)
+          .update(address.toJson());
+    } catch (e) {
+      throw 'Something went wrong while updating address Information. Try again Later';
     }
   }
 }

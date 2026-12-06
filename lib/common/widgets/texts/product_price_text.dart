@@ -17,17 +17,18 @@ class AProductPriceText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final baseStyle = isLarge
+        ? Theme.of(context).textTheme.headlineMedium!
+        : Theme.of(context).textTheme.titleLarge!;
+
     return Text(
       currencySign + price,
       maxLines: maxlines,
       overflow: TextOverflow.ellipsis,
-      style: isLarge
-          ? Theme.of(context).textTheme.headlineMedium!.apply(
-                decoration: lineThrough ? TextDecoration.lineThrough : null,
-              )
-          : Theme.of(context).textTheme.titleLarge!.apply(
-                decoration: lineThrough ? TextDecoration.lineThrough : null,
-              ),
+      style: baseStyle.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+        decoration: lineThrough ? TextDecoration.lineThrough : null,
+      ),
     );
   }
 }

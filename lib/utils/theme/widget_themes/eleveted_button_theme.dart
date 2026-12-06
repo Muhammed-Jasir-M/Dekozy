@@ -5,43 +5,47 @@ import 'package:flutter/material.dart';
 class AElevetedButtonTheme {
   AElevetedButtonTheme._();
 
-  // Light Theme For Eleveted Button
   static final lightElevetedButtonTheme = ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       elevation: 0,
-      foregroundColor: AColors.light,
-      backgroundColor: AColors.primary,
-      disabledForegroundColor: AColors.darkGrey,
+      foregroundColor: AColors.white,
+      backgroundColor: AColors.buttonPrimary, // Deep Slate Ink #0F172A
+      disabledForegroundColor: AColors.textSecondary,
       disabledBackgroundColor: AColors.buttonDisabled,
-      side: const BorderSide(color: AColors.primary),
-      padding: const EdgeInsets.symmetric(vertical: ASizes.buttonHeight),
+      side: const BorderSide(color: AColors.buttonPrimary),
+      padding: const EdgeInsets.symmetric(
+          vertical: ASizes.buttonHeight, horizontal: 20),
       textStyle: const TextStyle(
-        fontSize: 16.0,
-        color: AColors.textWhite,
+        fontSize: 15.0,
+        color: AColors.white,
         fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
       ),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ASizes.buttonRadius)),
+        borderRadius: BorderRadius.circular(ASizes.buttonRadius),
+      ),
     ),
   );
 
-  // Dark Theme For Eleveted Button
   static final darkElevetedButtonTheme = ElevatedButtonThemeData(
     style: ElevatedButton.styleFrom(
       elevation: 0,
-      foregroundColor: AColors.light,
-      backgroundColor: AColors.primary,
-      disabledForegroundColor: AColors.darkGrey,
-      disabledBackgroundColor: AColors.darkerGrey,
-      side: const BorderSide(color: AColors.primary),
-      padding: const EdgeInsets.symmetric(vertical: ASizes.buttonHeight),
+      foregroundColor: AColors.white,
+      backgroundColor: AColors.primaryDark,
+      disabledForegroundColor: AColors.textMutedDark,
+      disabledBackgroundColor: AColors.darkContainer,
+      side: const BorderSide(color: AColors.primaryDark),
+      padding: const EdgeInsets.symmetric(
+          vertical: ASizes.buttonHeight, horizontal: 20),
       textStyle: const TextStyle(
-        fontSize: 16.0,
-        color: AColors.textWhite,
+        fontSize: 15.0,
+        color: AColors.white,
         fontWeight: FontWeight.w600,
+        letterSpacing: -0.1,
       ),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(ASizes.buttonRadius)),
+        borderRadius: BorderRadius.circular(ASizes.buttonRadius),
+      ),
     ),
   );
 }

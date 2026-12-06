@@ -1,6 +1,4 @@
-import 'package:aurakart/common/styles/shadows.dart';
 import 'package:aurakart/common/widgets/custom_shapes/container/rounded_container.dart';
-import 'package:aurakart/common/widgets/icons/circular_icon.dart';
 import 'package:aurakart/common/widgets/images/rounded_image.dart';
 import 'package:aurakart/common/widgets/products/favourite_icon/favourite_icon.dart';
 import 'package:aurakart/common/widgets/products/product-cards/product_card_add_to_cart_btn.dart';
@@ -12,12 +10,10 @@ import 'package:aurakart/features/shop/models/product_model.dart';
 import 'package:aurakart/features/shop/screens/product_details/product_details.dart';
 import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/enums.dart';
-import 'package:aurakart/utils/constants/image_strings.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:iconsax/iconsax.dart';
 
 class AProductHorizontal extends StatelessWidget {
   const AProductHorizontal({super.key, required this.product});
@@ -27,62 +23,65 @@ class AProductHorizontal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final darkMode = AHelperFunctions.isDarkMode(context);
-
     final controller = ProductController.instance;
-
     final salePercentage =
         controller.calculateSalePercentage(product.price, product.salePrice);
+
+    final cardBg = darkMode ? AColors.darkContainer : AColors.white;
+    final imgBg = darkMode ? AColors.dark : AColors.lightContainer;
+    final border = darkMode ? AColors.borderDark : AColors.borderPrimary;
+    final accent = darkMode ? AColors.primaryDark : AColors.primary;
 
     return GestureDetector(
       onTap: () => Get.to(() => ProductDetailScreen(product: product)),
       child: Container(
-        width: 310,
-        padding: const EdgeInsets.all(1),
+        width: 300,
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(ASizes.productImageRadius),
-          color: darkMode ? AColors.darkerGrey : AColors.softGrey,
+          color: cardBg,
+          borderRadius: BorderRadius.circular(ASizes.cardRadiusLg),
+          border: Border.all(color: border),
         ),
         child: Row(
           children: [
             /// Thumbnail
             ARoundedContainer(
-              height: 120,
-              padding: const EdgeInsets.all(ASizes.sm),
-              backgroundColor: darkMode ? AColors.dark : AColors.light,
+              height: 112,
+              width: 112,
+              radius: ASizes.cardRadiusSm,
+              padding: const EdgeInsets.all(6),
+              backgroundColor: imgBg,
               child: Stack(
                 children: [
-                  /// Thumbnail Image
-                  SizedBox(
-                    height: 120,
-                    width: 120,
+                  Center(
                     child: ARoundedImage(
                       imageUrl: product.thumbnail,
                       applyImageRadius: true,
                       isNetworkImage: true,
+                      backgroundColor: Colors.transparent,
                     ),
                   ),
-
-                  /// Sale Tag
                   if (salePercentage != null)
                     Positioned(
-                      top: 10,
-                      child: ARoundedContainer(
-                        radius: ASizes.sm,
-                        backgroundColor:
-                            AColors.secondary.withValues(alpha: 0.8),
+                      top: 4,
+                      left: 4,
+                      child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: ASizes.sm, vertical: ASizes.xs),
+                            horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: accent,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
                         child: Text(
-                          '$salePercentage%',
-                          style: Theme.of(context)
-                              .textTheme
-                              .labelLarge!
-                              .apply(color: AColors.black),
+                          '-$salePercentage%',
+                          style: const TextStyle(
+                            color: AColors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
                     ),
-
-                  /// Favourite Icon Button
                   Positioned(
                     top: 0,
                     right: 0,
@@ -92,68 +91,48 @@ class AProductHorizontal extends StatelessWidget {
               ),
             ),
 
+            const SizedBox(width: 10),
+
             /// Details
-            SizedBox(
-              width: 172,
-              child: Padding(
-                padding: const EdgeInsets.only(left: ASizes.sm, top: ASizes.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        AProductTitleText(
-                            title: product.title, smallSize: true),
-                        const SizedBox(height: ASizes.spaceBtwItems / 2),
-                        ABrandTitleWithVerifiedIcon(title: product.brand!.name),
-                      ],
-                    ),
-
-                    const Spacer(),
-
-                    /// Price Row
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        /// Price
-                        Flexible(
-                          child: Column(
-                            children: [
-                              if (product.productType ==
-                                      ProductType.single.toString() &&
-                                  product.salePrice > 0)
-                                Padding(
-                                  padding:
-                                      const EdgeInsets.only(left: ASizes.sm),
-                                  child: Text(
-                                    '\u{20B9}${product.price.toString()}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .labelMedium!
-                                        .apply(
-                                            decoration:
-                                                TextDecoration.lineThrough),
-                                  ),
-                                ),
-
-                              /// Price, Show sale price as main price if sale exist
-                              Padding(
-                                padding: const EdgeInsets.only(left: ASizes.sm),
-                                child: AProductPriceText(
-                                  price: controller.getProductPrice(product),
-                                ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  AProductTitleText(title: product.title, smallSize: true),
+                  const SizedBox(height: 4),
+                  if (product.brand != null)
+                    ABrandTitleWithVerifiedIcon(title: product.brand!.name),
+                  const Spacer(),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (product.productType ==
+                                    ProductType.single.toString() &&
+                                product.salePrice > 0)
+                              Text(
+                                '\u{20B9}${product.price.toString()}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .labelMedium!
+                                    .apply(
+                                        decoration: TextDecoration.lineThrough),
                               ),
-                            ],
-                          ),
+                            AProductPriceText(
+                              price: controller.getProductPrice(product),
+                            ),
+                          ],
                         ),
-
-                        /// Add to Cart Button
-                        AProductCardAddToCartButton(product: product),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                      AProductCardAddToCartButton(product: product),
+                    ],
+                  ),
+                ],
               ),
             ),
           ],

@@ -5,7 +5,7 @@ class AGridLayout extends StatelessWidget {
   const AGridLayout({
     super.key,
     required this.itemCount,
-    this.mainAxisExtent = 288,
+    this.mainAxisExtent = 296,
     required this.itemBuilder,
   });
 
@@ -22,8 +22,8 @@ class AGridLayout extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisSpacing: ASizes.gridViewSpacing,
-        crossAxisSpacing: ASizes.gridViewSpacing,
+        mainAxisSpacing: 16,
+        crossAxisSpacing: 14,
         mainAxisExtent: mainAxisExtent,
       ),
       itemBuilder: itemBuilder,

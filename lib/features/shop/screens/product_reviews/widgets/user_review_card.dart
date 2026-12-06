@@ -34,7 +34,8 @@ class UserReviewCard extends StatelessWidget {
                 CircleAvatar(
                   backgroundImage: review.userImage.isNotEmpty
                       ? CachedNetworkImageProvider(review.userImage)
-                      : const AssetImage(AImages.user) as ImageProvider,
+                      : const AssetImage(AImages.userProfileImage1)
+                          as ImageProvider,
                 ),
                 const SizedBox(width: ASizes.spaceBtwItems),
                 Text(

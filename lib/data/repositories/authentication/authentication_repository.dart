@@ -33,13 +33,8 @@ class AuthenticationRepository extends GetxController {
   // Called from main.dart on app launch
   @override
   void onReady() {
-    // Remove the splash screen
+    // Remove the native OS splash; AnimatedSplashScreen calls screenRedirect() on completion.
     FlutterNativeSplash.remove();
-
-    // Redirect after the app shell is mounted.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      screenRedirect();
-    });
     super.onReady();
   }
 

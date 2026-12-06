@@ -1,13 +1,13 @@
 import 'package:aurakart/features/authentication/controllers/login/login_controller.dart';
 import 'package:aurakart/features/authentication/screens/password_configuration/forgot_password.dart';
 import 'package:aurakart/features/authentication/screens/signup/signup.dart';
-import 'package:aurakart/navigation_menu.dart';
 import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/constants/text_strings.dart';
 import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:aurakart/utils/validators/validation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
@@ -18,98 +18,106 @@ class ALoginForm extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(LoginController());
     final darkMode = AHelperFunctions.isDarkMode(context);
+    final accent = darkMode ? AColors.primaryDark : AColors.primary;
 
     return Form(
       key: controller.loginFormkey,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: ASizes.spaceBtwSections),
-        child: Column(
-          children: [
-            /// Email
-            TextFormField(
-              controller: controller.email,
-              validator: (value) => AValidator.validateEmail(value),
-              decoration: const InputDecoration(
-                prefixIcon: Icon(Icons.email_outlined),
-                labelText: ATexts.email,
-              ),
-            ),
-
-            const SizedBox(height: ASizes.spaceBtwInputFields),
-            Obx(
-              () => TextFormField(
-                validator: (value) => AValidator.validatePassword(value),
-                controller: controller.password,
-                obscureText: controller.hidePassword.value,
-                decoration: InputDecoration(
-                  labelText: ATexts.password,
-                  prefixIcon: const Icon(Iconsax.password_check),
-                  suffixIcon: IconButton(
-                    onPressed: () => controller.hidePassword.value =
-                        !controller.hidePassword.value,
-                    icon: Icon(
-                      controller.hidePassword.value
-                          ? Iconsax.eye_slash
-                          : Iconsax.eye,
-                    ),
-                  ),
+      child: AutofillGroup(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: ASizes.spaceBtwSections),
+          child: Column(
+            children: [
+              TextFormField(
+                controller: controller.email,
+                validator: (value) => AValidator.validateEmail(value),
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                autofillHints: const [AutofillHints.email, AutofillHints.username],
+                decoration: const InputDecoration(
+                  prefixIcon: Icon(Iconsax.sms),
+                  labelText: ATexts.email,
                 ),
               ),
-            ),
-            const SizedBox(height: ASizes.spaceBtwInputFields / 2),
-
-            /// Remembear Me & Forget Password
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                /// Remembear Me
-                Row(
-                  children: [
-                    Obx(
-                      () => Checkbox(
-                        value: controller.rememberMe.value,
-                        onChanged: (value) => controller.rememberMe.value =
-                            !controller.rememberMe.value,
+              const SizedBox(height: ASizes.spaceBtwInputFields),
+              Obx(
+                () => TextFormField(
+                  validator: (value) => AValidator.validatePassword(value),
+                  controller: controller.password,
+                  obscureText: controller.hidePassword.value,
+                  textInputAction: TextInputAction.done,
+                  autofillHints: const [AutofillHints.password],
+                  onFieldSubmitted: (_) {
+                    TextInput.finishAutofillContext();
+                    controller.emailAndPasswordSignIn();
+                  },
+                  decoration: InputDecoration(
+                    labelText: ATexts.password,
+                    prefixIcon: const Icon(Iconsax.lock_1),
+                    suffixIcon: IconButton(
+                      onPressed: () => controller.hidePassword.value =
+                          !controller.hidePassword.value,
+                      icon: Icon(
+                        controller.hidePassword.value
+                            ? Iconsax.eye_slash
+                            : Iconsax.eye,
                       ),
                     ),
-                    const Text(ATexts.rememberMe),
-                  ],
-                ),
-
-                // Forget Password
-                TextButton(
-                  onPressed: () => Get.to(() => const ForgetPassword()),
-                  style: TextButton.styleFrom(
-                    foregroundColor:
-                        darkMode ? AColors.textSecondary : AColors.textPrimary,
                   ),
-                  child: const Text(ATexts.forgetPassword),
                 ),
-              ],
-            ),
-
-            const SizedBox(height: ASizes.spaceBtwSections),
-
-            /// Sign In Button
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () => controller.emailAndPasswordSignIn(),
-                child: const Text(ATexts.signIn),
               ),
-            ),
-
-            const SizedBox(height: ASizes.spaceBtwItems),
-
-            /// Create Account Button
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton(
-                onPressed: () => Get.to(() => const SignupScreen()),
-                child: const Text(ATexts.createAccount),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      Obx(
+                        () => Checkbox(
+                          value: controller.rememberMe.value,
+                          onChanged: (value) => controller.rememberMe.value =
+                              !controller.rememberMe.value,
+                        ),
+                      ),
+                      Text(
+                        ATexts.rememberMe,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                  TextButton(
+                    onPressed: () => Get.to(() => const ForgetPassword()),
+                    style: TextButton.styleFrom(
+                      foregroundColor: accent,
+                      textStyle: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    child: const Text(ATexts.forgetPassword),
+                  ),
+                ],
               ),
-            ),
-          ],
+              const SizedBox(height: ASizes.spaceBtwSections),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () {
+                    TextInput.finishAutofillContext();
+                    controller.emailAndPasswordSignIn();
+                  },
+                  child: const Text(ATexts.signIn),
+                ),
+              ),
+              const SizedBox(height: ASizes.spaceBtwItems),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(
+                  onPressed: () => Get.to(() => const SignupScreen()),
+                  child: const Text(ATexts.createAccount),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

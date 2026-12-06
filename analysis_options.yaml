@@ -10,6 +10,11 @@
 analyzer:
   errors:
     unused_import: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
 include: package:flutter_lints/flutter.yaml
 
 linter:

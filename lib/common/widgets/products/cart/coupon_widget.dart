@@ -10,43 +10,41 @@ class ACouponCode extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final darkMode = AHelperFunctions.isDarkMode(context);
+    final accent = darkMode ? AColors.primaryDark : AColors.primary;
 
     return ARoundedContainer(
       showBorder: true,
-      backgroundColor: darkMode ? AColors.dark : AColors.white,
-      padding: const EdgeInsets.only(
-        top: ASizes.sm,
-        bottom: ASizes.sm,
-        right: ASizes.sm,
-        left: ASizes.md,
-      ),
+      borderColor: darkMode ? AColors.borderDark : AColors.borderPrimary,
+      backgroundColor: darkMode ? AColors.darkContainer : AColors.white,
+      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
       child: Row(
         children: [
-          /// TextField
           Flexible(
             child: TextFormField(
               decoration: const InputDecoration(
-                hintText: 'Have a promo code? Enter here',
+                hintText: 'Promo code',
+                filled: false,
                 border: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 errorBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(vertical: 10),
               ),
             ),
           ),
-
-          /// Button
           SizedBox(
-            width: 80,
+            width: 84,
             child: ElevatedButton(
               onPressed: () {},
               style: ElevatedButton.styleFrom(
-                foregroundColor: darkMode
-                    ? AColors.white.withValues(alpha: 0.5)
-                    : AColors.dark.withValues(alpha: 0.5),
-                backgroundColor: Colors.grey.withValues(alpha: 0.2),
-                side: BorderSide(color: Colors.grey.withValues(alpha: 0.1)),
+                backgroundColor: accent,
+                foregroundColor: AColors.white,
+                side: BorderSide(color: accent),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(ASizes.cardRadiusSm),
+                ),
               ),
               child: const Text('Apply'),
             ),

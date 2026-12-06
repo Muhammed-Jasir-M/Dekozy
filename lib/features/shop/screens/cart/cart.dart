@@ -1,11 +1,9 @@
 import 'package:aurakart/common/widgets/appbar/appbar.dart';
-import 'package:aurakart/common/widgets/products/cart/add_remove_button.dart';
-import 'package:aurakart/common/widgets/products/cart/cart_item.dart';
-import 'package:aurakart/common/widgets/texts/product_price_text.dart';
 import 'package:aurakart/features/shop/controllers/product/cart_controller.dart';
 import 'package:aurakart/features/shop/screens/cart/widgets/cart_items.dart';
 import 'package:aurakart/features/shop/screens/checkout/checkout.dart';
 import 'package:aurakart/navigation_menu.dart';
+import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/image_strings.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/loaders/animation_loader.dart';
@@ -18,23 +16,36 @@ class CartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = CartController.instance;
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      // Appbar
       appBar: AAppBar(
         showBackArrow: true,
-        title: Text('Cart', style: Theme.of(context).textTheme.headlineSmall),
+        title: Obx(() {
+          final count = controller.noOfCartItems.value;
+          return Row(
+            children: [
+              Text('Bag', style: Theme.of(context).textTheme.headlineSmall),
+              if (count > 0) ...[
+                const SizedBox(width: 8),
+                Text(
+                  '($count)',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: dark ? AColors.darkGrey : AColors.textSecondary,
+                      ),
+                ),
+              ],
+            ],
+          );
+        }),
       ),
-
-      // Body
       body: Obx(
         () {
-          /// Nothing found Widget
           final emptyWidget = AAnimationLoaderWidget(
-            text: 'Whoops! Cart is Empty',
+            text: 'Your bag is empty',
             animation: AImages.cartAnimation,
             showAction: true,
-            actionText: 'Let\'s fill it',
+            actionText: 'Browse pieces',
             onActionPressed: () => Get.off(() => const NavigationMenu()),
           );
 
@@ -45,9 +56,9 @@ class CartScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(
               ASizes.defaultSpace,
+              ASizes.sm,
               ASizes.defaultSpace,
-              ASizes.defaultSpace,
-              100,
+              110,
             ),
             children: const [
               ACartItems(),
@@ -55,16 +66,56 @@ class CartScreen extends StatelessWidget {
           );
         },
       ),
-
-      /// Checkout Button
       bottomNavigationBar: Obx(
         () => controller.cartItems.isEmpty
-            ? const SizedBox()
-            : Padding(
-                padding: const EdgeInsets.all(ASizes.defaultSpace),
-                child: ElevatedButton(
-                  onPressed: () => Get.to(() => const CheckoutScreen()),
-                  child: Text('Checkout ₹${controller.totalCartPrice.value}'),
+            ? const SizedBox.shrink()
+            : Container(
+                padding: const EdgeInsets.fromLTRB(
+                  ASizes.defaultSpace,
+                  12,
+                  ASizes.defaultSpace,
+                  16,
+                ),
+                decoration: BoxDecoration(
+                  color: dark ? AColors.dark : AColors.white,
+                  border: Border(
+                    top: BorderSide(
+                      color:
+                          dark ? AColors.borderDark : AColors.borderPrimary,
+                    ),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
+                  child: Row(
+                    children: [
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Subtotal',
+                            style: Theme.of(context).textTheme.labelMedium,
+                          ),
+                          Text(
+                            '\u{20B9}${controller.totalCartPrice.value.toStringAsFixed(0)}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(width: 20),
+                      Expanded(
+                        child: ElevatedButton(
+                          onPressed: () =>
+                              Get.to(() => const CheckoutScreen()),
+                          child: const Text('Checkout'),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
       ),

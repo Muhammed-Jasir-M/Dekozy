@@ -5,77 +5,86 @@ import 'package:aurakart/utils/constants/sizes.dart';
 class ATextFieldTheme {
   ATextFieldTheme._();
 
-  // Light Theme For TextField
   static InputDecorationTheme lightInputDecorationTheme = InputDecorationTheme(
     errorMaxLines: 2,
-    prefixIconColor: AColors.darkGrey,
-    suffixIconColor: AColors.darkGrey,
-    // consAraints: const BoxConstraints.expand(height: TSizes.inputFieldHeight),
-    labelStyle: const TextStyle()
-        .copyWith(fontSize: ASizes.fontSizeMd, color: AColors.darkGrey),
-    hintStyle: const TextStyle(color: AColors.grey)
-        .copyWith(fontSize: ASizes.fontSizeSm, color: AColors.darkGrey),
-    errorStyle: const TextStyle().copyWith(fontStyle: FontStyle.normal),
-    floatingLabelStyle: const TextStyle().copyWith(
-      color: AColors.black.withValues(alpha: 0.8),
+    filled: true,
+    fillColor: AColors.lightContainer,
+    prefixIconColor: AColors.textSecondary,
+    suffixIconColor: AColors.textSecondary,
+    labelStyle: const TextStyle(
+      fontSize: ASizes.fontSizeMd,
+      color: AColors.textSecondary,
     ),
-    border: const OutlineInputBorder().copyWith(
+    hintStyle: const TextStyle(
+      fontSize: ASizes.fontSizeSm,
+      color: AColors.textSecondary,
+    ),
+    errorStyle: const TextStyle(fontStyle: FontStyle.normal, fontSize: 12),
+    floatingLabelStyle: const TextStyle(
+      color: AColors.primary,
+      fontWeight: FontWeight.w500,
+    ),
+    border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 1, color: AColors.grey),
+      borderSide: const BorderSide(width: 1, color: AColors.borderPrimary),
     ),
-    enabledBorder: const OutlineInputBorder().copyWith(
+    enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 1, color: AColors.grey),
+      borderSide: const BorderSide(width: 1, color: AColors.borderPrimary),
     ),
-    focusedBorder: const OutlineInputBorder().copyWith(
+    focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 1, color: AColors.dark),
+      borderSide: const BorderSide(width: 1.5, color: AColors.primary),
     ),
-    errorBorder: const OutlineInputBorder().copyWith(
+    errorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 1, color: AColors.warning),
+      borderSide: const BorderSide(width: 1, color: AColors.error),
     ),
-    focusedErrorBorder: const OutlineInputBorder().copyWith(
+    focusedErrorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 2, color: AColors.warning),
+      borderSide: const BorderSide(width: 1.5, color: AColors.error),
     ),
-
     contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
   );
 
-  // Dark Theme For Text Field
   static InputDecorationTheme darkInputDecorationTheme = InputDecorationTheme(
     errorMaxLines: 2,
-    prefixIconColor: AColors.darkGrey,
-    suffixIconColor: AColors.darkGrey,
-    // constraints: const BoxConstraints.expand(height: TSizes.inputFieldHeight),
-    labelStyle: const TextStyle()
-        .copyWith(fontSize: ASizes.fontSizeMd, color: AColors.darkGrey),
-    hintStyle: const TextStyle(color: AColors.grey)
-        .copyWith(fontSize: ASizes.fontSizeSm, color: AColors.darkGrey),
-    errorStyle: const TextStyle().copyWith(fontStyle: FontStyle.normal),
-    floatingLabelStyle: const TextStyle().copyWith(
-      color: AColors.white.withValues(alpha: 0.8),
+    filled: true,
+    fillColor: AColors.darkContainer,
+    prefixIconColor: AColors.textMutedDark,
+    suffixIconColor: AColors.textMutedDark,
+    labelStyle: const TextStyle(
+      fontSize: ASizes.fontSizeMd,
+      color: AColors.textMutedDark,
     ),
-    border: const OutlineInputBorder().copyWith(
-      borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 1, color: AColors.darkGrey),
+    hintStyle: const TextStyle(
+      fontSize: ASizes.fontSizeSm,
+      color: AColors.textMutedDark,
     ),
-    enabledBorder: const OutlineInputBorder().copyWith(
-      borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 1, color: AColors.darkGrey),
+    errorStyle: const TextStyle(fontStyle: FontStyle.normal, fontSize: 12),
+    floatingLabelStyle: const TextStyle(
+      color: AColors.primaryDark,
+      fontWeight: FontWeight.w500,
     ),
-    focusedBorder: const OutlineInputBorder().copyWith(
+    border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 1, color: AColors.white),
+      borderSide: const BorderSide(width: 1, color: AColors.borderDark),
     ),
-    errorBorder: const OutlineInputBorder().copyWith(
+    enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 1, color: AColors.warning),
+      borderSide: const BorderSide(width: 1, color: AColors.borderDark),
     ),
-    focusedErrorBorder: const OutlineInputBorder().copyWith(
+    focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
-      borderSide: const BorderSide(width: 2, color: AColors.warning),
+      borderSide: const BorderSide(width: 1.5, color: AColors.primaryDark),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
+      borderSide: const BorderSide(width: 1, color: AColors.error),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(ASizes.inputFieldRadius),
+      borderSide: const BorderSide(width: 1.5, color: AColors.error),
     ),
     contentPadding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
   );

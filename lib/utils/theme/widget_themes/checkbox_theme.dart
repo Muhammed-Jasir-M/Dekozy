@@ -1,47 +1,24 @@
 import 'package:aurakart/utils/constants/colors.dart';
-import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 
 class ACheckboxTheme {
   ACheckboxTheme._();
 
-  // Light Theme For Checkbox
   static CheckboxThemeData lightCheckboxTheme = CheckboxThemeData(
-    shape:
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(ASizes.xs)),
-    checkColor: WidgetStateProperty.resolveWith((states) {
-      if (states.contains(WidgetState.selected)) {
-        return AColors.white;
-      } else {
-        return AColors.black;
-      }
-    }),
-    fillColor: WidgetStateProperty.resolveWith((states) {
-      if (states.contains(WidgetState.selected)) {
-        return AColors.primary;
-      } else {
-        return Colors.transparent;
-      }
-    }),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+    side: const BorderSide(color: AColors.textSecondary, width: 1.5),
+    checkColor: WidgetStateProperty.resolveWith((states) =>
+        states.contains(WidgetState.selected) ? AColors.white : AColors.textPrimary),
+    fillColor: WidgetStateProperty.resolveWith((states) =>
+        states.contains(WidgetState.selected) ? AColors.primary : Colors.transparent),
   );
 
-  // Dark Theme For Checkbox
   static CheckboxThemeData darkCheckboxTheme = CheckboxThemeData(
-    shape:
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(ASizes.xs)),
-    checkColor: WidgetStateProperty.resolveWith((states) {
-      if (states.contains(WidgetState.selected)) {
-        return AColors.white;
-      } else {
-        return AColors.black;
-      }
-    }),
-    fillColor: WidgetStateProperty.resolveWith((states) {
-      if (states.contains(WidgetState.selected)) {
-        return AColors.primary;
-      } else {
-        return Colors.transparent;
-      }
-    }),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+    side: const BorderSide(color: AColors.textMutedDark, width: 1.5),
+    checkColor: WidgetStateProperty.resolveWith((states) =>
+        states.contains(WidgetState.selected) ? AColors.white : AColors.textWhite),
+    fillColor: WidgetStateProperty.resolveWith((states) =>
+        states.contains(WidgetState.selected) ? AColors.primaryDark : Colors.transparent),
   );
 }

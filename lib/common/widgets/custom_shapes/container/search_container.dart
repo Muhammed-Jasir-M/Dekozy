@@ -1,17 +1,15 @@
-import 'package:aurakart/main.dart';
 import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/device/device_utility.dart';
 import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 class ASearchContainer extends StatelessWidget {
   const ASearchContainer({
     super.key,
     required this.text,
-    this.icon = Iconsax.search_normal,
+    this.icon = Iconsax.search_normal_1,
     this.showBackground = true,
     this.showBorder = true,
     this.onTap,
@@ -34,25 +32,30 @@ class ASearchContainer extends StatelessWidget {
         padding: padding,
         child: Container(
           width: ADeviceUtils.getScreenWidth(context),
-          padding: const EdgeInsets.all(ASizes.md),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
           decoration: BoxDecoration(
             color: showBackground
-                ? darkMode
-                    ? AColors.dark
-                    : AColors.light
+                ? (darkMode ? AColors.darkContainer : AColors.lightContainer)
                 : Colors.transparent,
             borderRadius: BorderRadius.circular(ASizes.cardRadiusLg),
             border: showBorder
                 ? Border.all(
-                    color: darkMode ? AColors.darkerGrey : AColors.grey,
+                    color: darkMode ? AColors.borderDark : AColors.borderPrimary,
                   )
                 : null,
           ),
           child: Row(
             children: [
-              Icon(icon, color: AColors.darkGrey),
-              const SizedBox(width: ASizes.spaceBtwItems),
-              Text(text, style: Theme.of(context).textTheme.bodySmall),
+              Icon(
+                icon,
+                size: 19,
+                color: darkMode ? AColors.textMutedDark : AColors.textSecondary,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                text,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
             ],
           ),
         ),

@@ -21,7 +21,10 @@ class UserAddressScreen extends StatelessWidget {
       // Add new Address Button
       floatingActionButton: FloatingActionButton(
         backgroundColor: AColors.primary,
-        onPressed: () => Get.to(() => const AddNewAddressscreen()),
+        onPressed: () {
+          controller.resetFormFields();
+          Get.to(() => const AddNewAddressscreen());
+        },
         child: const Icon(Iconsax.add, color: AColors.white),
       ),
 

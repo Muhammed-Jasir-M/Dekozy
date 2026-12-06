@@ -1,23 +1,29 @@
 import 'package:aurakart/common/widgets/appbar/appbar.dart';
 import 'package:aurakart/features/personalization/controllers/address_controller.dart';
+import 'package:aurakart/features/personalization/models/address_model.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/validators/validation.dart';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
 class AddNewAddressscreen extends StatelessWidget {
-  const AddNewAddressscreen({super.key});
+  const AddNewAddressscreen({super.key, this.addressToEdit});
+
+  final AddressModel? addressToEdit;
 
   @override
   Widget build(BuildContext context) {
     final controller = AddressController.instance;
+    final isEdit = addressToEdit != null;
+    if (isEdit) {
+      controller.populateForEdit(addressToEdit!);
+    }
 
     return Scaffold(
-      // Appbar
-      appBar:
-          const AAppBar(showBackArrow: true, title: Text('Add new Address')),
-
-      // Body
+      appBar: AAppBar(
+        showBackArrow: true,
+        title: Text(isEdit ? 'Edit Address' : 'New Address'),
+      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(ASizes.defaultSpace),
@@ -26,7 +32,6 @@ class AddNewAddressscreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Name
                 TextFormField(
                   controller: controller.name,
                   validator: (value) =>
@@ -36,24 +41,19 @@ class AddNewAddressscreen extends StatelessWidget {
                     labelText: 'Name',
                   ),
                 ),
-
                 const SizedBox(height: ASizes.spaceBtwInputFields),
-
-                // Phone
                 TextFormField(
                   controller: controller.phoneNumber,
                   validator: AValidator.validatePhoneNumber,
+                  keyboardType: TextInputType.phone,
                   decoration: const InputDecoration(
                     prefixIcon: Icon(Iconsax.mobile),
                     labelText: 'Phone Number',
                   ),
                 ),
-
                 const SizedBox(height: ASizes.spaceBtwInputFields),
-
                 Row(
                   children: [
-                    // Street
                     Expanded(
                       child: TextFormField(
                         controller: controller.street,
@@ -65,10 +65,7 @@ class AddNewAddressscreen extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     const SizedBox(width: ASizes.spaceBtwInputFields),
-
-                    // Postal Code
                     Expanded(
                       child: TextFormField(
                         controller: controller.postalCode,
@@ -82,12 +79,9 @@ class AddNewAddressscreen extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: ASizes.spaceBtwInputFields),
-
                 Row(
                   children: [
-                    // City
                     Expanded(
                       child: TextFormField(
                         controller: controller.city,
@@ -99,10 +93,7 @@ class AddNewAddressscreen extends StatelessWidget {
                         ),
                       ),
                     ),
-
                     const SizedBox(width: ASizes.spaceBtwInputFields),
-
-                    // State
                     Expanded(
                       child: TextFormField(
                         controller: controller.state,
@@ -116,10 +107,7 @@ class AddNewAddressscreen extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: ASizes.spaceBtwInputFields),
-
-                // Country
                 TextFormField(
                   controller: controller.country,
                   validator: (value) =>
@@ -129,15 +117,13 @@ class AddNewAddressscreen extends StatelessWidget {
                     labelText: 'Country',
                   ),
                 ),
-
                 const SizedBox(height: ASizes.defaultSpace),
-
-                // Save Button
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: () => controller.addNewAddress(),
-                    child: const Text('save'),
+                    onPressed: () =>
+                        controller.addNewAddress(existing: addressToEdit),
+                    child: Text(isEdit ? 'Update Address' : 'Save Address'),
                   ),
                 ),
               ],

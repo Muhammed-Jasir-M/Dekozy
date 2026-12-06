@@ -1,15 +1,11 @@
-import 'package:aurakart/common/widgets/custom_shapes/container/rounded_container.dart';
 import 'package:aurakart/common/widgets/images/circular_image.dart';
 import 'package:aurakart/common/widgets/texts/brand_title_text_with_verified_icon.dart';
 import 'package:aurakart/common/widgets/texts/product_price_text.dart';
-import 'package:aurakart/common/widgets/texts/product_title_text.dart';
 import 'package:aurakart/features/shop/controllers/product/product_controller.dart';
 import 'package:aurakart/features/shop/models/product_model.dart';
 import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/enums.dart';
-import 'package:aurakart/utils/constants/image_strings.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
-import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 
 class AProductMetaData extends StatelessWidget {
@@ -22,97 +18,110 @@ class AProductMetaData extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final darkMode = AHelperFunctions.isDarkMode(context);
-
     final controller = ProductController.instance;
     final salePercentage =
         controller.calculateSalePercentage(product.price, product.salePrice);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark ? AColors.primaryDark : AColors.primary;
+    final stockStatus = controller.getProductStockStatus(product.stock);
+    final inStock = product.stock > 0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        /// Price & Sale Price
+        /// Brand + Stock Pill
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            /// Sale Tag
-            if (salePercentage != null)
-              ARoundedContainer(
-                radius: ASizes.sm,
-                backgroundColor: AColors.secondary.withValues(alpha: 0.8),
-                padding: const EdgeInsets.symmetric(
-                    horizontal: ASizes.sm, vertical: ASizes.xs),
-                child: Text(
-                  '$salePercentage%',
-                  style: Theme.of(context)
-                      .textTheme
-                      .labelLarge!
-                      .apply(color: AColors.black),
+            if (product.brand != null)
+              Row(
+                children: [
+                  ACircularImage(
+                    image: product.brand!.image,
+                    width: 28,
+                    height: 28,
+                    padding: 2,
+                    backgroundColor:
+                        dark ? AColors.darkContainer : AColors.lightContainer,
+                    isNetworkImage: true,
+                  ),
+                  const SizedBox(width: 8),
+                  ABrandTitleWithVerifiedIcon(
+                    title: product.brand!.name,
+                    brandTextSize: TextSizes.medium,
+                  ),
+                ],
+              ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: (inStock ? AColors.success : AColors.error)
+                    .withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(100),
+              ),
+              child: Text(
+                stockStatus,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w600,
+                  color: inStock ? AColors.success : AColors.error,
                 ),
               ),
+            ),
+          ],
+        ),
 
-            if (salePercentage != null)
-              const SizedBox(width: ASizes.spaceBtwItems),
+        const SizedBox(height: 12),
 
-            /// Old Price
-            if (product.productType == ProductType.single.toString() &&
-                product.salePrice > 0)
-              Text(
-                '\u{20B9}${product.price}',
-                style: Theme.of(context)
-                    .textTheme
-                    .titleSmall!
-                    .apply(decoration: TextDecoration.lineThrough),
-              ),
+        /// Product Title
+        Text(
+          product.title,
+          style: Theme.of(context).textTheme.headlineMedium,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
 
-            if (product.productType == ProductType.single.toString() &&
-                product.salePrice > 0)
-              const SizedBox(width: ASizes.spaceBtwItems),
+        const SizedBox(height: 12),
 
-            // New Price
+        /// Price Row
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
             AProductPriceText(
               price: controller.getProductPrice(product),
               isLarge: true,
             ),
-          ],
-        ),
-
-        const SizedBox(height: ASizes.spaceBtwItems / 1.5),
-
-        /// Product Title
-        AProductTitleText(title: product.title, maxlines: 2),
-        const SizedBox(height: ASizes.spaceBtwItems / 1.5),
-
-        /// Stock Status
-        Row(
-          children: [
-            const AProductTitleText(title: 'Status:'),
-            const SizedBox(width: ASizes.spaceBtwItems),
-            Text(
-              controller.getProductStockStatus(product.stock),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ],
-        ),
-
-        const SizedBox(height: ASizes.spaceBtwItems / 1.5),
-
-        /// Brand
-        Row(
-          children: [
-            // Brand Icon
-            ACircularImage(
-              image: product.brand != null ? product.brand!.image : '',
-              width: 32,
-              height: 32,
-              isNetworkImage: product.brand != null ? true : false,
-            ),
-
-            const SizedBox(width: ASizes.spaceBtwItems / 4),
-
-            ABrandTitleWithVerifiedIcon(
-              title: product.brand != null ? product.brand!.name : '',
-              brandTextSize: TextSizes.medium,
-            ),
+            if (product.productType == ProductType.single.toString() &&
+                product.salePrice > 0) ...[
+              const SizedBox(width: 10),
+              Text(
+                '\u{20B9}${product.price}',
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color:
+                          dark ? AColors.textMutedDark : AColors.textSecondary,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+              ),
+            ],
+            if (salePercentage != null) ...[
+              const SizedBox(width: 10),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: accent,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  '-$salePercentage%',
+                  style: const TextStyle(
+                    color: AColors.white,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ],

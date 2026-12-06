@@ -4,263 +4,222 @@ import 'package:aurakart/common/widgets/shimmers/shimmer.dart';
 import 'package:aurakart/features/personalization/controllers/user_controller.dart';
 import 'package:aurakart/features/personalization/screens/profile/widgets/change_name.dart';
 import 'package:aurakart/utils/constants/colors.dart';
-import 'package:aurakart/utils/constants/image_strings.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+'));
+    if (parts.isEmpty || parts.first.isEmpty) return 'D';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = UserController.instance;
     final darkMode = Theme.of(context).brightness == Brightness.dark;
+    final accent = darkMode ? AColors.primaryDark : AColors.primary;
+    final surface = darkMode ? AColors.darkContainer : AColors.lightContainer;
+    final cardBg = darkMode ? AColors.darkContainer : AColors.white;
+    final border = darkMode ? AColors.borderDark : AColors.borderPrimary;
 
     return Scaffold(
-      appBar: const AAppBar(showBackArrow: true, title: Text('My Profile')),
+      appBar: const AAppBar(showBackArrow: true, title: Text('Profile')),
       body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // ── Hero banner ──────────────────────────────────────────
-            Container(
-              width: double.infinity,
-              color: AColors.primary.withValues(alpha: darkMode ? 0.15 : 0.12),
-              padding: const EdgeInsets.symmetric(vertical: 32),
-              child: Column(
-                children: [
-                  // Avatar + camera badge
-                  Obx(() {
-                    final networkImage =
-                        controller.user.value.profilePicture;
-                    final image = networkImage.isNotEmpty
-                        ? networkImage
-                        : AImages.user;
-                    return GestureDetector(
-                      onTap: () => controller.uploadUserProfilePicture(),
-                      child: Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          controller.imageUploading.value
-                              ? const AShimmerEffect(
-                                  width: 100,
-                                  height: 100,
-                                  radius: 50,
-                                )
-                              : ACircularImage(
-                                  width: 100,
-                                  height: 100,
-                                  image: image,
-                                  fit: BoxFit.cover,
-                                  isNetworkImage: networkImage.isNotEmpty,
-                                ),
-                          Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: AColors.primary,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: darkMode
-                                    ? AColors.dark
-                                    : Colors.white,
-                                width: 2,
-                              ),
+        child: Padding(
+          padding: const EdgeInsets.all(ASizes.defaultSpace),
+          child: Column(
+            children: [
+              /// Centered Large Avatar Hero
+              const SizedBox(height: 8),
+              Center(
+                child: Column(
+                  children: [
+                    Obx(() {
+                      final networkImage =
+                          controller.user.value.profilePicture;
+                      return GestureDetector(
+                        onTap: () => controller.uploadUserProfilePicture(),
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: accent.withValues(alpha: 0.35),
+                              width: 2,
                             ),
-                            child: const Icon(Iconsax.camera,
-                                color: Colors.white, size: 14),
                           ),
-                        ],
-                      ),
-                    );
-                  }),
-
-                  const SizedBox(height: 12),
-
-                  // Full name
-                  Obx(() => Text(
-                        controller.user.value.fullName,
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w600),
-                      )),
-
-                  const SizedBox(height: 4),
-
-                  // Email
-                  Obx(() => Text(
-                        controller.user.value.email,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                                color: darkMode
-                                    ? Colors.white54
-                                    : Colors.black45),
-                      )),
-                ],
-              ),
-            ),
-
-            // ── Info cards ───────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.all(ASizes.defaultSpace),
-              child: Column(
-                children: [
-                  _SectionCard(
-                    title: 'Profile Information',
-                    darkMode: darkMode,
-                    children: [
-                      _InfoRow(
-                        icon: Iconsax.user,
-                        label: 'Full Name',
-                        value: controller.user.value.fullName,
-                        trailing: IconButton(
-                          icon: const Icon(Iconsax.edit, size: 18),
-                          onPressed: () => Get.to(() => const ChangeName()),
+                          child: controller.imageUploading.value
+                              ? const AShimmerEffect(
+                                  width: 112,
+                                  height: 112,
+                                  radius: 56,
+                                )
+                              : networkImage.isNotEmpty
+                                  ? ACircularImage(
+                                      width: 112,
+                                      height: 112,
+                                      image: networkImage,
+                                      fit: BoxFit.cover,
+                                      isNetworkImage: true,
+                                    )
+                                  : Container(
+                                      width: 112,
+                                      height: 112,
+                                      decoration: BoxDecoration(
+                                        color: surface,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          _initials(
+                                              controller.user.value.fullName),
+                                          style: TextStyle(
+                                            fontSize: 34,
+                                            fontWeight: FontWeight.w700,
+                                            color: accent,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                         ),
-                        darkMode: darkMode,
+                      );
+                    }),
+
+                    const SizedBox(height: 14),
+
+                    /// Edit Photo Pill Button Below Avatar
+                    OutlinedButton.icon(
+                      onPressed: () => controller.uploadUserProfilePicture(),
+                      icon: Icon(Iconsax.camera, size: 16, color: accent),
+                      label: Text(
+                        'Edit Photo',
+                        style: TextStyle(
+                          color: accent,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
-                      _InfoRow(
-                        icon: Iconsax.user_tag,
-                        label: 'Username',
-                        value: controller.user.value.username,
-                        darkMode: darkMode,
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: ASizes.spaceBtwItems),
-
-                  _SectionCard(
-                    title: 'Personal Information',
-                    darkMode: darkMode,
-                    children: [
-                      // Short user ID with copy
-                      Obx(() {
-                        final fullId = controller.user.value.id;
-                        final shortId = fullId.length > 8
-                            ? '${fullId.substring(0, 8).toUpperCase()}…'
-                            : fullId.toUpperCase();
-                        return _InfoRow(
-                          icon: Iconsax.hashtag,
-                          label: 'User ID',
-                          value: shortId,
-                          darkMode: darkMode,
-                          trailing: IconButton(
-                            icon: const Icon(Iconsax.copy, size: 18),
-                            tooltip: 'Copy full ID',
-                            onPressed: () {
-                              Clipboard.setData(
-                                  ClipboardData(text: fullId));
-                              Get.snackbar(
-                                'Copied',
-                                'User ID copied to clipboard',
-                                snackPosition: SnackPosition.BOTTOM,
-                                duration: const Duration(seconds: 2),
-                              );
-                            },
-                          ),
-                        );
-                      }),
-
-                      Obx(() => _InfoRow(
-                            icon: Iconsax.sms,
-                            label: 'Email',
-                            value: controller.user.value.email,
-                            darkMode: darkMode,
-                          )),
-
-                      Obx(() => _InfoRow(
-                            icon: Iconsax.call,
-                            label: 'Phone',
-                            value: controller.user.value.phoneNumber.isEmpty
-                                ? 'Not set'
-                                : controller.user.value.phoneNumber,
-                            darkMode: darkMode,
-                          )),
-                    ],
-                  ),
-
-                  const SizedBox(height: ASizes.spaceBtwSections),
-
-                  // Close account
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      onPressed: () =>
-                          controller.deleteAccountWarningPopup(),
-                      icon: const Icon(Iconsax.trash,
-                          color: Colors.red, size: 18),
-                      label: const Text('Close Account',
-                          style: TextStyle(color: Colors.red)),
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Colors.red),
+                        backgroundColor: surface,
+                        side: BorderSide(color: border),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 9),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(100),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+
+                    const SizedBox(height: 16),
+
+                    Obx(() => Text(
+                          controller.user.value.fullName,
+                          style: Theme.of(context).textTheme.headlineMedium,
+                          textAlign: TextAlign.center,
+                        )),
+                    const SizedBox(height: 4),
+                    Obx(() => Text(
+                          controller.user.value.email,
+                          style: Theme.of(context).textTheme.bodySmall,
+                          textAlign: TextAlign.center,
+                        )),
+                  ],
+                ),
               ),
-            ),
-          ],
+
+              const SizedBox(height: 28),
+
+              /// Clean Single Grouped Details Card
+              Container(
+                decoration: BoxDecoration(
+                  color: cardBg,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: border),
+                ),
+                child: Column(
+                  children: [
+                    Obx(() => _ProfileRow(
+                          icon: Iconsax.user,
+                          label: 'Full Name',
+                          value: controller.user.value.fullName,
+                          darkMode: darkMode,
+                          trailing: TextButton(
+                            onPressed: () => Get.to(() => const ChangeName()),
+                            style: TextButton.styleFrom(
+                              foregroundColor: accent,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                            ),
+                            child: const Text(
+                              'Edit',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                        )),
+                    const Divider(height: 1),
+                    Obx(() => _ProfileRow(
+                          icon: Iconsax.user_tag,
+                          label: 'Username',
+                          value: controller.user.value.username,
+                          darkMode: darkMode,
+                        )),
+                    const Divider(height: 1),
+                    Obx(() => _ProfileRow(
+                          icon: Iconsax.sms,
+                          label: 'Email',
+                          value: controller.user.value.email,
+                          darkMode: darkMode,
+                        )),
+                    const Divider(height: 1),
+                    Obx(() => _ProfileRow(
+                          icon: Iconsax.call,
+                          label: 'Phone',
+                          value: controller.user.value.phoneNumber.isEmpty
+                              ? 'Not set'
+                              : controller.user.value.phoneNumber,
+                          darkMode: darkMode,
+                        )),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 28),
+
+              /// Close Account
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: () => controller.deleteAccountWarningPopup(),
+                  icon: const Icon(Iconsax.trash,
+                      color: AColors.error, size: 18),
+                  label: const Text(
+                    'Close Account',
+                    style: TextStyle(color: AColors.error),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(
+                      color: AColors.error.withValues(alpha: 0.45),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({
-    required this.title,
-    required this.children,
-    required this.darkMode,
-  });
-
-  final String title;
-  final List<Widget> children;
-  final bool darkMode;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: darkMode ? AColors.darkerGrey : Colors.white,
-        borderRadius: BorderRadius.circular(ASizes.cardRadiusLg),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: darkMode ? 0.25 : 0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-                ASizes.md, ASizes.md, ASizes.md, 0),
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: AColors.primary,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.5,
-                  ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          ...children,
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
+class _ProfileRow extends StatelessWidget {
+  const _ProfileRow({
     required this.icon,
     required this.label,
     required this.value,
@@ -277,29 +236,24 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: ASizes.md, vertical: ASizes.sm),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       child: Row(
         children: [
-          Icon(icon,
-              size: 18,
-              color: darkMode ? Colors.white54 : Colors.black38),
-          const SizedBox(width: 12),
+          Icon(
+            icon,
+            size: 19,
+            color: darkMode ? AColors.textMutedDark : AColors.textSecondary,
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  label,
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color:
-                            darkMode ? Colors.white38 : Colors.black38,
-                      ),
-                ),
-                const SizedBox(height: 1),
+                Text(label, style: Theme.of(context).textTheme.labelMedium),
+                const SizedBox(height: 2),
                 Text(
                   value.isEmpty ? '—' : value,
-                  style: Theme.of(context).textTheme.bodyMedium,
+                  style: Theme.of(context).textTheme.titleMedium,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],

@@ -2,41 +2,38 @@ class AImages {
   AImages._();
 
   // App Logos
-  static const String darkAppLogo = "assets/logos/splash-black-logo.jpg";
-  static const String lightAppLogo = "assets/logos/splash-white-logo.jpg";
+  static const String darkAppLogo = "assets/logos/dekozy-logo-light.png";
+  static const String lightAppLogo = "assets/logos/dekozy-logo-dark.png";
+  static const String appIcon = "assets/logos/dekozy-app-icon.png";
 
   // Social Logos
   static const String google = "assets/logos/google.png";
-  static const String facebook = "assets/logos/facebook.png";
 
   // ChatBot Background Image
   static const String chatImage = "assets/images/banners/20250316_233354.png";
 
   // OnBoarding Animations
   static const String onBoardingImage1 =
-      "assets/images/on_boarding_animations/shopping.json";
+      "assets/images/on_boarding_animations/onboarding_01.gif";
   static const String onBoardingImage2 =
-      "assets/images/on_boarding_animations/payment.json";
+      "assets/images/on_boarding_animations/onboarding_02.gif";
   static const String onBoardingImage3 =
-      "assets/images/on_boarding_animations/delivery.json";
+      "assets/images/on_boarding_animations/onboarding_03.gif";
 
   // Animations and Images
-  static const String docerAnimation =
-      "assets/images/animations/141594-animation-of-docer.json";
+  static const String docerAnimation = "assets/images/animations/loading.gif";
   static const String successfullyRegisterAnimation =
-      "assets/images/animations/72462-check-register.json";
-  static const String pencilAnimaton =
-      'assets/images/animations/140429-pencil-drawing.json';
-  static const String cartAnimation =
-      'assets/images/animations/lady-adding-product-in-cart-animation.json';
+      "assets/images/animations/success.gif";
+  static const String pencilAnimaton = "assets/images/animations/empty_saved.gif";
+  static const String cartAnimation = "assets/images/animations/empty_bag.gif";
   static const String orderCompletedAnimation =
-      'assets/images/animations/order-complete-car-delivery-animation.json';
+      "assets/images/animations/empty_orders.gif";
 
   // Images
   static const String deleiveredEmailIllustration =
-      "assets/images/animations/email_verification.png";
+      "assets/images/animations/email_sent.png";
   static const String signupSuccessIllustration =
-      "assets/images/animations/register_success.png";
+      "assets/images/animations/account_ready.png";
 
   // Profile Avatar
   static const String user = "assets/images/profile/user.png";
@@ -50,12 +47,19 @@ class AImages {
 
   // Product Reviews
   static const String userProfileImage1 =
-      "assets/images/reviews/review_profile_image_1.jpg";
+      "assets/images/reviews/review_profile_image_1.png";
   static const String userProfileImage2 =
-      "assets/images/reviews/review_profile_image_2.jpeg";
+      "assets/images/reviews/review_profile_image_2.png";
   static const String userProfileImage3 =
-      "assets/images/reviews/review_profile_image_3.jpeg";
+      "assets/images/reviews/review_profile_image_3.png";
 
   // Banner
-  static const String promoBanner3 = "assets/images/banners/promo-banner-3.png";
+  static const List<String> promoBanners = [
+    "assets/images/banners/banner_living.jpg",
+    "assets/images/banners/banner_01.png",
+    "assets/images/banners/banner_02.png",
+    "assets/images/banners/banner_03.png",
+    "assets/images/banners/banner_04.png",
+    "assets/images/banners/banner_05.png",
+  ];
 }

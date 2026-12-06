@@ -4,121 +4,167 @@ import 'package:aurakart/utils/constants/colors.dart';
 class ATextTheme {
   ATextTheme._();
 
-  // Light Theme For Text
-  static TextTheme lightTextTheme = TextTheme(
-    headlineLarge: const TextStyle().copyWith(
-      fontSize: 32.0,
-      fontWeight: FontWeight.bold,
-      color: AColors.dark,
+  static const _font = 'DMSans';
+
+  static TextTheme lightTextTheme = const TextTheme(
+    headlineLarge: TextStyle(
+      fontFamily: _font,
+      fontSize: 30.0,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.6,
+      height: 1.15,
+      color: AColors.textPrimary,
     ),
-    headlineMedium: const TextStyle().copyWith(
-      fontSize: 24.0,
-      fontWeight: FontWeight.w600,
-      color: AColors.dark,
+    headlineMedium: TextStyle(
+      fontFamily: _font,
+      fontSize: 22.0,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.4,
+      height: 1.2,
+      color: AColors.textPrimary,
     ),
-    headlineSmall: const TextStyle().copyWith(
+    headlineSmall: TextStyle(
+      fontFamily: _font,
       fontSize: 18.0,
       fontWeight: FontWeight.w600,
-      color: AColors.dark,
+      letterSpacing: -0.25,
+      color: AColors.textPrimary,
     ),
-    titleLarge: const TextStyle().copyWith(
+    titleLarge: TextStyle(
+      fontFamily: _font,
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
-      color: AColors.dark,
+      letterSpacing: -0.2,
+      color: AColors.textPrimary,
     ),
-    titleMedium: const TextStyle().copyWith(
-      fontSize: 16.0,
+    titleMedium: TextStyle(
+      fontFamily: _font,
+      fontSize: 15.0,
+      fontWeight: FontWeight.w600,
+      color: AColors.textPrimary,
+    ),
+    titleSmall: TextStyle(
+      fontFamily: _font,
+      fontSize: 14.0,
       fontWeight: FontWeight.w500,
-      color: AColors.dark,
+      color: AColors.textPrimary,
     ),
-    titleSmall: const TextStyle().copyWith(
-      fontSize: 16.0,
+    bodyLarge: TextStyle(
+      fontFamily: _font,
+      fontSize: 14.0,
+      fontWeight: FontWeight.w500,
+      color: AColors.textPrimary,
+    ),
+    bodyMedium: TextStyle(
+      fontFamily: _font,
+      fontSize: 14.0,
       fontWeight: FontWeight.w400,
-      color: AColors.dark,
+      color: AColors.textPrimary,
     ),
-    bodyLarge: const TextStyle().copyWith(
-      fontSize: 14.0,
-      fontWeight: FontWeight.w500,
-      color: AColors.dark,
+    bodySmall: TextStyle(
+      fontFamily: _font,
+      fontSize: 13.0,
+      fontWeight: FontWeight.w400,
+      color: AColors.textSecondary,
     ),
-    bodyMedium: const TextStyle().copyWith(
-      fontSize: 14.0,
-      fontWeight: FontWeight.normal,
-      color: AColors.dark,
-    ),
-    bodySmall: const TextStyle().copyWith(
-      fontSize: 14.0,
-      fontWeight: FontWeight.w500,
-      color: AColors.dark.withValues(alpha: 0.5),
-    ),
-    labelLarge: const TextStyle().copyWith(
+    labelLarge: TextStyle(
+      fontFamily: _font,
       fontSize: 12.0,
-      fontWeight: FontWeight.normal,
-      color: AColors.dark,
+      fontWeight: FontWeight.w600,
+      color: AColors.textPrimary,
     ),
-    labelMedium: const TextStyle().copyWith(
+    labelMedium: TextStyle(
+      fontFamily: _font,
       fontSize: 12.0,
-      fontWeight: FontWeight.normal,
-      color: AColors.dark.withValues(alpha: 0.5),
+      fontWeight: FontWeight.w400,
+      color: AColors.textSecondary,
+    ),
+    labelSmall: TextStyle(
+      fontFamily: _font,
+      fontSize: 11.0,
+      fontWeight: FontWeight.w500,
+      color: AColors.textSecondary,
     ),
   );
 
-  // Dark Theme For Text
-  static TextTheme darkTextTheme = TextTheme(
-    headlineLarge: const TextStyle().copyWith(
-      fontSize: 32.0,
-      fontWeight: FontWeight.bold,
-      color: AColors.light,
+  static TextTheme darkTextTheme = const TextTheme(
+    headlineLarge: TextStyle(
+      fontFamily: _font,
+      fontSize: 30.0,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.6,
+      height: 1.15,
+      color: AColors.textWhite,
     ),
-    headlineMedium: const TextStyle().copyWith(
-      fontSize: 24.0,
-      fontWeight: FontWeight.w600,
-      color: AColors.light,
+    headlineMedium: TextStyle(
+      fontFamily: _font,
+      fontSize: 22.0,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.4,
+      height: 1.2,
+      color: AColors.textWhite,
     ),
-    headlineSmall: const TextStyle().copyWith(
+    headlineSmall: TextStyle(
+      fontFamily: _font,
       fontSize: 18.0,
       fontWeight: FontWeight.w600,
-      color: AColors.light,
+      letterSpacing: -0.25,
+      color: AColors.textWhite,
     ),
-    titleLarge: const TextStyle().copyWith(
+    titleLarge: TextStyle(
+      fontFamily: _font,
       fontSize: 16.0,
       fontWeight: FontWeight.w600,
-      color: AColors.light,
+      letterSpacing: -0.2,
+      color: AColors.textWhite,
     ),
-    titleMedium: const TextStyle().copyWith(
-      fontSize: 16.0,
+    titleMedium: TextStyle(
+      fontFamily: _font,
+      fontSize: 15.0,
+      fontWeight: FontWeight.w600,
+      color: AColors.textWhite,
+    ),
+    titleSmall: TextStyle(
+      fontFamily: _font,
+      fontSize: 14.0,
       fontWeight: FontWeight.w500,
-      color: AColors.light,
+      color: AColors.textWhite,
     ),
-    titleSmall: const TextStyle().copyWith(
-      fontSize: 16.0,
+    bodyLarge: TextStyle(
+      fontFamily: _font,
+      fontSize: 14.0,
+      fontWeight: FontWeight.w500,
+      color: AColors.textWhite,
+    ),
+    bodyMedium: TextStyle(
+      fontFamily: _font,
+      fontSize: 14.0,
       fontWeight: FontWeight.w400,
-      color: AColors.light,
+      color: AColors.textWhite,
     ),
-    bodyLarge: const TextStyle().copyWith(
-      fontSize: 14.0,
-      fontWeight: FontWeight.w500,
-      color: AColors.light,
+    bodySmall: TextStyle(
+      fontFamily: _font,
+      fontSize: 13.0,
+      fontWeight: FontWeight.w400,
+      color: AColors.textMutedDark,
     ),
-    bodyMedium: const TextStyle().copyWith(
-      fontSize: 14.0,
-      fontWeight: FontWeight.normal,
-      color: AColors.light,
-    ),
-    bodySmall: const TextStyle().copyWith(
-      fontSize: 14.0,
-      fontWeight: FontWeight.w500,
-      color: AColors.light.withValues(alpha: 0.5),
-    ),
-    labelLarge: const TextStyle().copyWith(
+    labelLarge: TextStyle(
+      fontFamily: _font,
       fontSize: 12.0,
-      fontWeight: FontWeight.normal,
-      color: AColors.light,
+      fontWeight: FontWeight.w600,
+      color: AColors.textWhite,
     ),
-    labelMedium: const TextStyle().copyWith(
+    labelMedium: TextStyle(
+      fontFamily: _font,
       fontSize: 12.0,
-      fontWeight: FontWeight.normal,
-      color: AColors.light.withValues(alpha: 0.5),
+      fontWeight: FontWeight.w400,
+      color: AColors.textMutedDark,
+    ),
+    labelSmall: TextStyle(
+      fontFamily: _font,
+      fontSize: 11.0,
+      fontWeight: FontWeight.w500,
+      color: AColors.textMutedDark,
     ),
   );
 }

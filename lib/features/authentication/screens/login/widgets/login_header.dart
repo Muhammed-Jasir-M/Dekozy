@@ -1,3 +1,4 @@
+import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/image_strings.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/constants/text_strings.dart';
@@ -14,33 +15,25 @@ class ALoginHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Logo
-        Center(
-          child: ClipOval(
-            child: Image(
-              height: 120,
-              width: 120,
-              fit: BoxFit.cover,
-              image: AssetImage(
-                darkMode ? AImages.darkAppLogo : AImages.lightAppLogo,
-              ),
-            ),
+        const SizedBox(height: 8),
+        Image(
+          height: 84,
+          fit: BoxFit.contain,
+          image: AssetImage(
+            darkMode ? AImages.lightAppLogo : AImages.darkAppLogo,
           ),
         ),
         const SizedBox(height: ASizes.spaceBtwSections),
-
-        // Title
         Text(
           ATexts.loginTitle,
-          style: Theme.of(context).textTheme.headlineMedium
+          style: Theme.of(context).textTheme.headlineLarge,
         ),
-
-        const SizedBox(height: ASizes.sm),
-
-        // Sub-Title
+        const SizedBox(height: 8),
         Text(
           ATexts.loginSubTitle,
-          style: Theme.of(context).textTheme.bodyMedium,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: darkMode ? AColors.textMutedDark : AColors.textSecondary,
+              ),
         ),
       ],
     );

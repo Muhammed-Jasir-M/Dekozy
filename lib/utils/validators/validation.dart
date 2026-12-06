@@ -53,15 +53,23 @@ class AValidator {
 
   /// Phone validation
   static String? validatePhoneNumber(String? value) {
-    if (value == null || value.isEmpty) {
+    if (value == null || value.trim().isEmpty) {
       return 'Phone number is required.';
     }
 
-    // Regular expression for phone number validation (assuming a 10-digit US phone number format)
-    final phoneRegExp = RegExp(r'^\d{10}$');
+    // Strip spaces, dashes, parentheses, and optional +91 / 0 prefix
+    var digits = value.replaceAll(RegExp(r'[\s\-\(\)]'), '');
+    if (digits.startsWith('+91')) {
+      digits = digits.substring(3);
+    } else if (digits.startsWith('91') && digits.length == 12) {
+      digits = digits.substring(2);
+    } else if (digits.startsWith('0') && digits.length == 11) {
+      digits = digits.substring(1);
+    }
 
-    if (!phoneRegExp.hasMatch(value)) {
-      return 'Invalid phone number format (10 digits required).';
+    final phoneRegExp = RegExp(r'^\d{10}$');
+    if (!phoneRegExp.hasMatch(digits)) {
+      return 'Enter a valid 10-digit phone number.';
     }
 
     return null;

@@ -1,60 +1,106 @@
-import 'package:aurakart/common/widgets/appbar/appbar.dart';
 import 'package:aurakart/common/widgets/products/cart/cart_menu_icon.dart';
-import 'package:aurakart/common/widgets/shimmers/shimmer.dart';
-import 'package:aurakart/features/personalization/controllers/user_controller.dart';
-import 'package:aurakart/features/shop/screens/cart/cart.dart';
+import 'package:aurakart/features/shop/screens/search/search.dart';
 import 'package:aurakart/utils/constants/colors.dart';
-import 'package:aurakart/utils/constants/text_strings.dart';
+import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
 class AHomeAppbar extends StatelessWidget {
   const AHomeAppbar({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(UserController());
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark ? AColors.primaryDark : AColors.primary;
+    final surface = dark ? AColors.darkContainer : AColors.lightContainer;
+    final border = dark ? AColors.borderDark : AColors.borderPrimary;
 
-    return AAppBar(
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Title
-          Text(
-            ATexts.homeAppbarTitle,
-            style: Theme.of(context)
-                .textTheme
-                .labelMedium!
-                .apply(color: AColors.grey),
-          ),
-
-          // Sub-Title
-          Obx(
-            () {
-              if (controller.profileLoading.value) {
-                /// Display a Shimmer Loader while user profile is being loaded
-                return const AShimmerEffect(width: 80, height: 15);
-              } else {
-                return Text(
-                  controller.user.value.fullName,
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall!
-                      .apply(color: AColors.white),
-                );
-              }
-            },
-          ),
-        ],
-      ),
-      actions: const [
-        // Cart Icon
-        ACartCouterIcon(
-          counterBgColor: AColors.black,
-          counterTextColor: AColors.white,
-          iconColor: AColors.white,
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          ASizes.defaultSpace,
+          12,
+          ASizes.defaultSpace,
+          10,
         ),
-      ],
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            /// Brand Mark + Wordmark
+            Row(
+              children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: dark ? AColors.white : AColors.buttonPrimary,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Center(
+                    child: Text(
+                      'D',
+                      style: TextStyle(
+                        fontFamily: 'DMSans',
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: dark ? AColors.dark : AColors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  'DEKOZY',
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(width: 4),
+                Container(
+                  width: 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
+
+            /// Compact Search Icon + Bag Pill
+            Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Get.to(
+                    () => const SearchScreen(),
+                    transition: Transition.fadeIn,
+                    duration: const Duration(milliseconds: 180),
+                  ),
+                  child: Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: surface,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: border),
+                    ),
+                    child: Icon(
+                      Iconsax.search_normal_1,
+                      size: 18,
+                      color: dark ? AColors.textWhite : AColors.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const ACartCouterIcon(),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

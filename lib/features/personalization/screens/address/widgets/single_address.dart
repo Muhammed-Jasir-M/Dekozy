@@ -1,6 +1,7 @@
 import 'package:aurakart/common/widgets/custom_shapes/container/rounded_container.dart';
 import 'package:aurakart/features/personalization/controllers/address_controller.dart';
 import 'package:aurakart/features/personalization/models/address_model.dart';
+import 'package:aurakart/features/personalization/screens/address/add_new_address.dart';
 import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/helpers/helper_functions.dart';
@@ -22,6 +23,7 @@ class ASingleAddress extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = AddressController.instance;
     final darkMode = AHelperFunctions.isDarkMode(context);
+    final accent = darkMode ? AColors.primaryDark : AColors.primary;
 
     return Obx(
       () {
@@ -29,62 +31,76 @@ class ASingleAddress extends StatelessWidget {
         final selectedAddress = selectedAddressId == address.id;
 
         return InkWell(
+          borderRadius: BorderRadius.circular(ASizes.cardRadiusLg),
           onTap: onTap,
           child: ARoundedContainer(
             width: double.infinity,
             showBorder: true,
             backgroundColor: selectedAddress
-                ? AColors.primary.withValues(alpha: 0.5)
-                : Colors.transparent,
+                ? accent.withValues(alpha: darkMode ? 0.14 : 0.06)
+                : (darkMode ? AColors.darkContainer : AColors.white),
             borderColor: selectedAddress
-                ? Colors.transparent
-                : darkMode
-                    ? AColors.darkerGrey
-                    : AColors.grey,
+                ? accent
+                : (darkMode ? AColors.borderDark : AColors.borderPrimary),
             margin: const EdgeInsets.only(bottom: ASizes.spaceBtwItems),
-            padding: const EdgeInsets.all(ASizes.sm),
+            padding: const EdgeInsets.all(ASizes.md),
             child: Stack(
               children: [
-                // Select Icon
                 Positioned(
-                  right: 5,
+                  right: 0,
                   top: 0,
-                  child: Icon(
-                    selectedAddress ? Iconsax.tick_circle5 : null,
-                    color: selectedAddress
-                        ? darkMode
-                            ? AColors.light
-                            : AColors.dark
-                        : null,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      GestureDetector(
+                        onTap: () => Get.to(
+                          () => AddNewAddressscreen(addressToEdit: address),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(4),
+                          child: Icon(
+                            Iconsax.edit_2,
+                            size: 18,
+                            color: darkMode
+                                ? AColors.textMutedDark
+                                : AColors.textSecondary,
+                          ),
+                        ),
+                      ),
+                      if (selectedAddress) ...[
+                        const SizedBox(width: 6),
+                        Icon(Iconsax.tick_circle5, color: accent, size: 20),
+                      ],
+                    ],
                   ),
                 ),
-
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Name
-                    Text(
-                      address.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-
-                    const SizedBox(height: ASizes.sm / 2),
-
-                    // Phone
-                    Text(
-                      address.formattedPhoneNo,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-
-                    const SizedBox(height: ASizes.sm / 2),
-
-                    // Address
-                    Text(address.toString(), softWrap: true),
-                  ],
-                )
+                Padding(
+                  padding: const EdgeInsets.only(right: 56),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        address.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        address.formattedPhoneNo,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        address.toString(),
+                        softWrap: true,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

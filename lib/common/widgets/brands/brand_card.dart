@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/constants/enums.dart';
-import 'package:aurakart/utils/constants/image_strings.dart';
 import 'package:aurakart/utils/helpers/helper_functions.dart';
 
 class ABrandCard extends StatelessWidget {
@@ -30,31 +29,24 @@ class ABrandCard extends StatelessWidget {
 
     return GestureDetector(
       onTap: onTap,
-
-      /// Container Design
       child: ARoundedContainer(
         padding: const EdgeInsets.all(ASizes.sm),
         showBorder: showBorder,
-        backgroundColor: Colors.transparent,
+        borderColor: darkMode ? AColors.borderDark : AColors.borderPrimary,
+        backgroundColor: darkMode ? AColors.darkContainer : AColors.white,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            /// Icon
-            Flexible(
-              child: ACircularImage(
-                isNetworkImage: true,
-                image: brand.image,
-                backgroundColor: Colors.transparent,
-                fit: BoxFit.fill,
-                // overLayColor: darkMode ? AColors.white : AColors.black,
-              ),
+            ACircularImage(
+              isNetworkImage: true,
+              image: brand.image,
+              width: 44,
+              height: 44,
+              backgroundColor:
+                  darkMode ? AColors.dark : AColors.lightContainer,
+              fit: BoxFit.contain,
             ),
-
-            const SizedBox(width: ASizes.md),
-
-            /// Text
-            // Expanded and Column [minAxisSize] is required to keep the elements in vertical center and
-            // also to keep the text inside the box
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,20 +55,16 @@ class ABrandCard extends StatelessWidget {
                   ABrandTitleWithVerifiedIcon(
                     title: brand.name,
                     brandTextSize: TextSizes.large,
-                    textColor: darkMode ? AColors.white : AColors.dark,
+                    textColor: darkMode ? AColors.textWhite : AColors.textPrimary,
                   ),
                   Text(
-                    '$count products',
+                    '$count items',
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.labelMedium!.apply(
-                          color: darkMode
-                              ? AColors.white.withValues(alpha: 0.7)
-                              : null,
-                        ),
+                    style: Theme.of(context).textTheme.labelMedium,
                   ),
                 ],
               ),
-            )
+            ),
           ],
         ),
       ),

@@ -10,16 +10,26 @@ import 'package:aurakart/utils/theme/widget_themes/text_field_theme.dart';
 import 'package:aurakart/utils/theme/widget_themes/text_theme.dart';
 
 class AAppTheme {
-  AAppTheme._(); // To avoid creating instances
+  AAppTheme._();
 
-  // Light Theme
+  // Light Theme — Klein Blue Minimal
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
-    fontFamily: 'Poppins',
+    fontFamily: 'DMSans',
     brightness: Brightness.light,
     primaryColor: AColors.primary,
     disabledColor: AColors.grey,
     scaffoldBackgroundColor: AColors.light,
+    dividerColor: AColors.borderPrimary,
+    colorScheme: const ColorScheme.light(
+      primary: AColors.primary,
+      secondary: AColors.secondary,
+      surface: AColors.lightContainer,
+      onPrimary: AColors.white,
+      onSecondary: AColors.white,
+      onSurface: AColors.textPrimary,
+      error: AColors.error,
+    ),
     textTheme: ATextTheme.lightTextTheme,
     elevatedButtonTheme: AElevetedButtonTheme.lightElevetedButtonTheme,
     appBarTheme: AAppbarTheme.lightAppbarTheme,
@@ -30,14 +40,24 @@ class AAppTheme {
     inputDecorationTheme: ATextFieldTheme.lightInputDecorationTheme,
   );
 
-  // Dark Theme
+  // Dark Theme — Midnight Navy & Blue Accent
   static ThemeData darkTheme = ThemeData(
     useMaterial3: true,
-    fontFamily: 'Poppins',
+    fontFamily: 'DMSans',
     brightness: Brightness.dark,
-    primaryColor: AColors.primary,
-    disabledColor: AColors.grey,
+    primaryColor: AColors.primaryDark,
+    disabledColor: AColors.borderDark,
     scaffoldBackgroundColor: AColors.dark,
+    dividerColor: AColors.borderDark,
+    colorScheme: const ColorScheme.dark(
+      primary: AColors.primaryDark,
+      secondary: AColors.textWhite,
+      surface: AColors.darkContainer,
+      onPrimary: AColors.white,
+      onSecondary: AColors.dark,
+      onSurface: AColors.textWhite,
+      error: AColors.error,
+    ),
     textTheme: ATextTheme.darkTextTheme,
     elevatedButtonTheme: AElevetedButtonTheme.darkElevetedButtonTheme,
     appBarTheme: AAppbarTheme.darkAppbarTheme,

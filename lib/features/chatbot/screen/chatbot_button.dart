@@ -1,6 +1,5 @@
 import 'package:aurakart/features/chatbot/screen/chatbot_screen.dart';
 import 'package:aurakart/features/chatbot/controller/chatbot_button_controller.dart';
-import 'package:aurakart/features/shop/screens/home/home.dart';
 import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/device/device_utility.dart';
 import 'package:aurakart/utils/helpers/helper_functions.dart';
@@ -15,12 +14,13 @@ class ChatbotButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = Get.put(ChatbotButtonController());
     final screenSize = AHelperFunctions.screenSize();
-
     final bottomNavHeight = ADeviceUtils.getBottomNavigationBarHeight();
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bg = dark ? AColors.primaryDark : AColors.buttonPrimary;
 
     return Obx(
       () {
-        if (!controller.isButtonVisible.value) return const SizedBox();
+        if (!controller.isButtonVisible.value) return const SizedBox.shrink();
 
         return Stack(
           children: [
@@ -28,25 +28,43 @@ class ChatbotButton extends StatelessWidget {
               left: controller.buttonPosition.value.dx,
               top: controller.buttonPosition.value.dy,
               child: Draggable(
-                // Button when dragging
-                feedback: FloatingActionButton(
-                  onPressed: null,
-                  backgroundColor: AColors.primary.withValues(alpha: 0.5),
-                  child: Icon(Iconsax.message, color: Colors.white),
+                feedback: Material(
+                  color: Colors.transparent,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: bg.withValues(alpha: 0.75),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Iconsax.message_text_1,
+                        color: AColors.white, size: 22),
+                  ),
                 ),
-                childWhenDragging: const SizedBox(),
-                // Chat Button
-                child: FloatingActionButton(
-                  backgroundColor: AColors.primary,
-                  onPressed: () => Get.to(() => ChatbotScreen()),
-                  child: Icon(Iconsax.message, color: Colors.white),
+                childWhenDragging: const SizedBox.shrink(),
+                child: GestureDetector(
+                  onTap: () => Get.to(() => ChatbotScreen()),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: bg,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(
+                        color: dark
+                            ? AColors.borderDark
+                            : AColors.white.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: const Icon(Iconsax.message_text_1,
+                        color: AColors.white, size: 22),
+                  ),
                 ),
                 onDragEnd: (details) {
-                  // Get new position
                   final newDx =
-                      details.offset.dx.clamp(16, screenSize.width - 56 - 16);
+                      details.offset.dx.clamp(16, screenSize.width - 48 - 16);
                   final newDy = details.offset.dy
-                      .clamp(16, screenSize.height - bottomNavHeight - 56 - 16);
+                      .clamp(16, screenSize.height - bottomNavHeight - 48 - 16);
 
                   controller.updatePosition(
                     Offset(newDx.toDouble(), newDy.toDouble()),

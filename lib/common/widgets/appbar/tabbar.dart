@@ -14,15 +14,34 @@ class ATabBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final darkMode = AHelperFunctions.isDarkMode(context);
+    final accent = darkMode ? AColors.primaryDark : AColors.primary;
 
-    return Material(  // To add background color to the tabs
-      color: darkMode ? AColors.black : AColors.white,
+    return Container(
+      decoration: BoxDecoration(
+        color: darkMode ? AColors.dark : AColors.white,
+        border: Border(
+          bottom: BorderSide(
+            color: darkMode ? AColors.borderDark : AColors.borderPrimary,
+          ),
+        ),
+      ),
       child: TabBar(
         tabAlignment: TabAlignment.start,
         isScrollable: true,
-        indicatorColor: AColors.primary,
-        labelColor: darkMode ? AColors.white : AColors.primary,
-        unselectedLabelColor: AColors.darkGrey,
+        dividerColor: Colors.transparent,
+        indicatorColor: accent,
+        indicatorWeight: 2.5,
+        labelColor: accent,
+        unselectedLabelColor:
+            darkMode ? AColors.textMutedDark : AColors.textSecondary,
+        labelStyle: const TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+        ),
+        unselectedLabelStyle: const TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w500,
+        ),
         tabs: tabs,
       ),
     );

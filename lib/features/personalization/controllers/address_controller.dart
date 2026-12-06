@@ -27,10 +27,18 @@ class AddressController extends GetxController {
   GlobalKey<FormState> addressFormkey = GlobalKey<FormState>();
 
   RxBool refreshData = true.obs;
-
   final Rx<AddressModel> selectedAddress = AddressModel.empty().obs;
-
   final addressRepository = Get.put(AddressRepository());
+
+  void populateForEdit(AddressModel address) {
+    name.text = address.name;
+    phoneNumber.text = address.phoneNumber;
+    street.text = address.street;
+    postalCode.text = address.postalCode;
+    city.text = address.city;
+    state.text = address.state;
+    country.text = address.country;
+  }
 
   /// Fetch all user specific addresses
   Future<List<AddressModel>> getAllUserAddress() async {
@@ -51,25 +59,20 @@ class AddressController extends GetxController {
     try {
       Get.defaultDialog(
         title: '',
-        onWillPop: () async {
-          return false;
-        },
+        onWillPop: () async => false,
         barrierDismissible: false,
         backgroundColor: Colors.transparent,
         content: const ACircularLoader(),
       );
 
-      // Clear the "selected" field
       if (selectedAddress.value.id.isNotEmpty) {
         await addressRepository.updateSelectedField(
             selectedAddress.value.id, false);
       }
 
-      // Assign selected address
       newSelectedAddress.selectedAddress = true;
       selectedAddress.value = newSelectedAddress;
 
-      // Set the "Selected" field to true for the newly selected address
       await addressRepository.updateSelectedField(
           selectedAddress.value.id, true);
 
@@ -80,70 +83,80 @@ class AddressController extends GetxController {
     }
   }
 
-  // Add new address
-  Future addNewAddress() async {
+  // Add or update address
+  Future addNewAddress({AddressModel? existing}) async {
     try {
-      // Start Loading
       AFullScreenLoader.openLoadingDialog(
-          'Storing Address...', AImages.docerAnimation);
+        existing != null ? 'Updating Address...' : 'Storing Address...',
+        AImages.docerAnimation,
+      );
 
-      // Check Internet Connectivity
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
         AFullScreenLoader.stopLoading();
         return;
       }
 
-      // Form Validation
       if (!addressFormkey.currentState!.validate()) {
         AFullScreenLoader.stopLoading();
         return;
       }
 
-      // Save Address data
-      final address = AddressModel(
-        id: '',
-        name: name.text.trim(),
-        phoneNumber: phoneNumber.text.trim(),
-        street: street.text.trim(),
-        city: city.text.trim(),
-        state: state.text.trim(),
-        postalCode: postalCode.text.trim(),
-        country: country.text.trim(),
-        selectedAddress: true,
+      if (existing != null) {
+        final updated = AddressModel(
+          id: existing.id,
+          name: name.text.trim(),
+          phoneNumber: phoneNumber.text.trim(),
+          street: street.text.trim(),
+          city: city.text.trim(),
+          state: state.text.trim(),
+          postalCode: postalCode.text.trim(),
+          country: country.text.trim(),
+          selectedAddress: existing.selectedAddress,
+          dateTime: existing.dateTime,
+        );
+        await addressRepository.updateAddress(updated);
+        if (selectedAddress.value.id == updated.id) {
+          selectedAddress.value = updated;
+        }
+      } else {
+        final address = AddressModel(
+          id: '',
+          name: name.text.trim(),
+          phoneNumber: phoneNumber.text.trim(),
+          street: street.text.trim(),
+          city: city.text.trim(),
+          state: state.text.trim(),
+          postalCode: postalCode.text.trim(),
+          country: country.text.trim(),
+          selectedAddress: true,
+        );
+
+        final id = await addressRepository.addAddress(address);
+        address.id = id;
+        await selectAddress(address);
+      }
+
+      AFullScreenLoader.stopLoading();
+
+      ALoaders.successSnackBar(
+        title: existing != null ? 'Updated' : 'Saved',
+        message: existing != null
+            ? 'Your address has been updated.'
+            : 'Your address has been saved successfully.',
       );
 
-      final id = await addressRepository.addAddress(address);
-
-      // Update Selected Address status
-      address.id = id;
-
-      await selectAddress(address);
-
-      // Remove Loader
-      AFullScreenLoader.stopLoading();
-
-      // Show Success Message
-      ALoaders.successSnackBar(
-          title: 'Congratulations',
-          message: 'Your Address has been saved successfully.');
-
-      // Refresh Address Data
       refreshData.toggle();
-
-      // Reset fields
       resetFormFields();
 
-      // Redirect
       Navigator.of(Get.context!).pop();
     } catch (e) {
-      // Remove Loader
       AFullScreenLoader.stopLoading();
-      ALoaders.errorSnackBar(title: 'Address not found', message: e.toString());
+      ALoaders.errorSnackBar(title: 'Address error', message: e.toString());
     }
   }
 
-  /// Show Address Model Bottom Sheet at checkout
+  /// Show Address Modal Bottom Sheet at checkout
   Future<dynamic> selectNewAddressPopup(BuildContext context) {
     return showModalBottomSheet(
       context: context,
@@ -158,7 +171,6 @@ class AddressController extends GetxController {
             FutureBuilder(
               future: getAllUserAddress(),
               builder: (_, snapshot) {
-                /// Helper fuction Handle Loader ,No Record,Or ERROR Message
                 final response = ACloudHelperFunctions.checkMultiRecordState(
                     snapshot: snapshot);
 
@@ -181,7 +193,10 @@ class AddressController extends GetxController {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: () => Get.to(() => const AddNewAddressscreen()),
+                onPressed: () {
+                  resetFormFields();
+                  Get.to(() => const AddNewAddressscreen());
+                },
                 child: const Text('Add new address'),
               ),
             )
@@ -191,7 +206,6 @@ class AddressController extends GetxController {
     );
   }
 
-  /// Fuction to reset form fields
   void resetFormFields() {
     name.clear();
     phoneNumber.clear();

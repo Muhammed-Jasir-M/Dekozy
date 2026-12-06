@@ -1,4 +1,4 @@
-// GLOBAL Texts
+// Global copy for Dekozy — plain, direct, human language.
 
 class ATexts {
   ATexts._();
@@ -8,68 +8,66 @@ class ATexts {
   static const String done = 'Done';
   static const String skip = 'Skip';
   static const String appName = 'Dekozy';
-  static const String tContinue = "Continue";
+  static const String tContinue = 'Continue';
 
   // OnBoarding Texts
-  static const String onBoardingTitlel = "Choose your product";
-  static const String onBoardingTitle2 = "Select Payment Method";
-  static const String onBoardingTitle3 = "Deliver at your door step";
+  static const String onBoardingTitlel = 'Quiet objects for warm spaces';
+  static const String onBoardingTitle2 = 'Clear checkout, zero friction';
+  static const String onBoardingTitle3 = 'Tracked right to your door';
 
   static const String onBoardingSubTitle1 =
-      "Welcome to a World of Limitless Choices Your Perfect Product Awaits!";
+      'Lighting, ceramics, and textiles chosen for everyday living.';
   static const String onBoardingSubTitle2 =
-      "For Seamless Transactions, Choose Your Payment Path Your Convenience, Our Priority!";
+      'Pay with card or cash on delivery with transparent order totals.';
   static const String onBoardingSubTitle3 =
-      "From Our Doorstep to Yours Swift, Secure, and Contactless Delivery!";
+      'Follow every shipment from our studio straight to your address.';
 
-  // Home 
-  static const String homeAppbarTitle = "Good day for shopping";
-  static const String homeAppbarSubTitle = "Aurakart";
+  // Home
+  static const String homeAppbarTitle = 'Good day';
+  static const String homeAppbarSubTitle = 'Dekozy';
 
   // Authentication Form Text
-  static const String firstName = "First Name";
-  static const String lastName = "Last Name";
-  static const String email = "E-Mail";
-  static const String password = "Password";
-  static const String newPassword = "New Password";
-  static const String username = "Username";
-  static const String phoneNo = "Phone Number";
-  static const String rememberMe = "Remember Me";
-  static const String forgetPassword = "Forget Password?";
-  static const String signIn = "Sign In";
-  static const String createAccount = "Create Account";
-  static const String orSignInwith = "or sign in with";
-  static const String orSignUpWith = "or sign up with";
-  static const String isAgreeTo = "I agree to";
-  static const String privacyPolicy = "Privacy Policy";
-  static const String and = "and";
-  static const String termsOfUse = "Terms of use";
-  static const String verificationCode = "verificationCode";
-  static const String resendEmail = "Resend Email";
-  static const String resendEmailIn = "Resend email in";
+  static const String firstName = 'First Name';
+  static const String lastName = 'Last Name';
+  static const String email = 'Email';
+  static const String password = 'Password';
+  static const String newPassword = 'New Password';
+  static const String username = 'Username';
+  static const String phoneNo = 'Phone Number';
+  static const String rememberMe = 'Keep me signed in';
+  static const String forgetPassword = 'Forgot password?';
+  static const String signIn = 'Sign In';
+  static const String createAccount = 'Create Account';
+  static const String orSignInwith = 'or';
+  static const String orSignUpWith = 'or';
+  static const String isAgreeTo = 'I agree to the';
+  static const String privacyPolicy = 'Privacy Policy';
+  static const String and = 'and';
+  static const String termsOfUse = 'Terms of Use';
+  static const String verificationCode = 'Verification Code';
+  static const String resendEmail = 'Resend Email';
+  static const String resendEmailIn = 'Resend email in';
 
   // Authentication Headings Text
-  static const String loginTitle = "Welcome back,";
+  static const String loginTitle = 'Sign in to Dekozy';
   static const String loginSubTitle =
-      "Discover Limitless Choices and Unmatched Convenience.";
-  static const String signupTitle = "Let's create your account";
-  static const String forgetPasswordTitle = "Forget password";
+      'Access your saved items, orders, and delivery addresses.';
+  static const String signupTitle = 'Create your account';
+  static const String forgetPasswordTitle = 'Reset password';
   static const String forgetPasswordSubtitle =
-      "Don't worry sometimes people can forget too, enter your email and we will send you a password reset Link";
-  static const String changeYourPasswordTitle = "Password Reset Email Sent";
+      'Enter the email linked to your account and we will send a reset link.';
+  static const String changeYourPasswordTitle = 'Check your inbox';
   static const String changeYourPasswordSubTitle =
-      "Your Account Security is Our Priority! We've Sent You a Secure Link to Safely Change Your Password and Keep Your Account Protected.";
-  static const String confirmEmail = "Verify your email address!";
+      'We sent a password reset link to your email. Follow the link to set a new password.';
+  static const String confirmEmail = 'Verify your email';
   static const String confirmEmailSubTitle =
-      " Congratulations! Your Account Awaits: verity Your Email to Start Shopping and Experience a World of Unrivaled Deals and Personalized Offers.";
+      'We sent a verification link to your inbox. Confirm your address to start using your account.';
   static const String emailNotReceivedMessage =
-      "Didn't get the email? Check your junk/span or resend it.";
-  static const String yourAccountCreatedTitle =
-      "Your account successfully created!";
+      'Didn\'t receive the email? Check your spam folder or resend it below.';
+  static const String yourAccountCreatedTitle = 'Account ready';
   static const String yourAccountCreatedSubTitle =
-      "Welcome to Your Ultimate Shopping Destination: Your Account is Created, Unleash the Joy of Seamless Online Shopping!";
+      'Your Dekozy account is verified and ready to use.';
 
   // Product
-  static const String popularProducts = "Popular Products";
-
+  static const String popularProducts = 'Curated Pieces';
 }

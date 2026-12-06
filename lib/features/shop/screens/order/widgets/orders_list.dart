@@ -17,20 +17,22 @@ class AOrderListItems extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(OrderController());
+    final dark = AHelperFunctions.isDarkMode(context);
+    final accent = dark ? AColors.primaryDark : AColors.primary;
+    final border = dark ? AColors.borderDark : AColors.borderPrimary;
+    final cardBg = dark ? AColors.darkContainer : AColors.white;
 
     return FutureBuilder(
       future: controller.fetchUserOrders(),
       builder: (_, snapshot) {
-        /// Nothing Found Widget
         final emptyWidget = AAnimationLoaderWidget(
-          text: 'Whoops! No Orders Yet!',
+          text: 'No orders yet',
           animation: AImages.orderCompletedAnimation,
           showAction: true,
-          actionText: 'Let\'s fill it',
+          actionText: 'Browse pieces',
           onActionPressed: () => Get.off(() => const NavigationMenu()),
         );
 
-        /// Helper function to Handle Loader, No Record, OR ERROR MESSAGE
         final response = ACloudHelperFunctions.checkMultiRecordState(
           snapshot: snapshot,
           nothingFound: emptyWidget,
@@ -38,86 +40,81 @@ class AOrderListItems extends StatelessWidget {
 
         if (response != null) return response;
 
-        /// Congratulation Record Found
         final orders = snapshot.data!;
 
         return ListView.separated(
           shrinkWrap: true,
           itemCount: orders.length,
-          separatorBuilder: (_, __) =>
-              const SizedBox(height: ASizes.spaceBtwItems),
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (_, index) {
             final order = orders[index];
 
             return ARoundedContainer(
               showBorder: true,
-              backgroundColor: AHelperFunctions.isDarkMode(context)
-                  ? AColors.dark
-                  : AColors.light,
+              borderColor: border,
+              backgroundColor: cardBg,
+              padding: const EdgeInsets.all(ASizes.md),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  /// Row
+                  /// Status Pill & Order Date
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      /// Icon
-                      const Icon(Iconsax.ship),
-                      const SizedBox(width: ASizes.spaceBtwItems / 2),
-
-                      /// Status & Date
-                      Expanded(
-                        child: Column(
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(100),
+                        ),
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Icon(Iconsax.box_1, size: 14, color: accent),
+                            const SizedBox(width: 6),
                             Text(
                               order.orderStatusText,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyLarge!
-                                  .apply(
-                                      color: AColors.primary,
-                                      fontWeightDelta: 1),
-                            ),
-                            Text(
-                              order.formattedOrderDate,
-                              style: Theme.of(context).textTheme.headlineSmall,
+                              style: TextStyle(
+                                color: accent,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ],
                         ),
                       ),
-
-                      /// Icon
-                      IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Iconsax.arrow_right_34,
-                            size: ASizes.iconSm),
+                      Text(
+                        order.formattedOrderDate,
+                        style: Theme.of(context).textTheme.bodySmall,
                       ),
                     ],
                   ),
 
-                  const SizedBox(height: ASizes.spaceBtwItems),
+                  const SizedBox(height: 14),
+                  const Divider(height: 1),
+                  const SizedBox(height: 14),
 
-                  /// Row 2
+                  /// Order ID & Delivery Estimate
                   Row(
                     children: [
                       Expanded(
                         child: Row(
                           children: [
-                            /// Icon
-                            const Icon(Iconsax.ship),
-                            const SizedBox(width: ASizes.spaceBtwItems / 2),
-
-                            /// Status & Date
+                            Icon(
+                              Iconsax.receipt_1,
+                              size: 18,
+                              color: dark
+                                  ? AColors.textMutedDark
+                                  : AColors.textSecondary,
+                            ),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Column(
-                                mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    order.id,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    'Order ID',
                                     style:
                                         Theme.of(context).textTheme.labelMedium,
                                   ),
@@ -134,25 +131,24 @@ class AOrderListItems extends StatelessWidget {
                           ],
                         ),
                       ),
-
-                      // Shipping Date
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Row(
                           children: [
-                            /// Icon
-                            const Icon(Iconsax.calendar),
-                            const SizedBox(width: ASizes.spaceBtwItems / 2),
-
-                            /// Status & Date
+                            Icon(
+                              Iconsax.calendar_1,
+                              size: 18,
+                              color: dark
+                                  ? AColors.textMutedDark
+                                  : AColors.textSecondary,
+                            ),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Column(
-                                mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Shipping Date',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                    'Delivery',
                                     style:
                                         Theme.of(context).textTheme.labelMedium,
                                   ),

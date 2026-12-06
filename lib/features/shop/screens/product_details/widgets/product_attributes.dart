@@ -22,94 +22,61 @@ class AProductAttributes extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final darkMode = AHelperFunctions.isDarkMode(context);
-
     final controller = Get.put(VariationController());
+    final surface = darkMode ? AColors.darkContainer : AColors.lightContainer;
+    final border = darkMode ? AColors.borderDark : AColors.borderPrimary;
 
     return Obx(
       () => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Selected Attribute Pricing & Description
-          // Display variation price and stock when some variation is selected.
           if (controller.selectedVariation.value.id.isNotEmpty)
             ARoundedContainer(
-              backgroundColor: darkMode ? AColors.darkGrey : AColors.grey,
+              backgroundColor: surface,
+              showBorder: true,
+              borderColor: border,
               padding: const EdgeInsets.all(ASizes.md),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Title, Price and Stock status
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Title
-                      const ASectionHeading(
-                          title: 'Variation', showActionbutton: false),
-
-                      const SizedBox(width: ASizes.spaceBtwItems),
-
-                      // Price and Stock status
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              // Price Text
-                              const AProductTitleText(
-                                  title: "Price : ", smallSize: true),
-
-                              /// Actual Price
-                              if (controller.selectedVariation.value.salePrice >
-                                  0)
-                                Text(
-                                  '\u{20B9}${controller.selectedVariation.value.price}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleSmall!
-                                      .apply(
-                                          decoration:
-                                              TextDecoration.lineThrough),
-                                ),
-
-                              if (controller.selectedVariation.value.salePrice >
-                                  0)
-                                const SizedBox(width: ASizes.spaceBtwItems),
-
-                              // Sale Price
-                              AProductPriceText(
-                                  price: controller.getVariationPrice()),
-                            ],
-                          ),
-
-                          /// Stock Status
-                          Row(
-                            children: [
-                              // Stock Text
-                              const AProductTitleText(
-                                  title: 'Stock: ', smallSize: true),
-
-                              // Stock Status
-                              Text(
-                                controller.variationStockStatus.value,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                            ],
-                          ),
+                          if (controller.selectedVariation.value.salePrice > 0) ...[
+                            Text(
+                              '\u{20B9}${controller.selectedVariation.value.price}',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleSmall!
+                                  .apply(decoration: TextDecoration.lineThrough),
+                            ),
+                            const SizedBox(width: 8),
+                          ],
+                          AProductPriceText(
+                              price: controller.getVariationPrice()),
                         ],
+                      ),
+                      Text(
+                        controller.variationStockStatus.value,
+                        style: Theme.of(context).textTheme.labelLarge,
                       ),
                     ],
                   ),
-
-                  /// Variation Description
-                  AProductTitleText(
-                    title: controller.selectedVariation.value.description ?? '',
-                    smallSize: true,
-                    maxlines: 4,
-                  ),
+                  if ((controller.selectedVariation.value.description ?? '')
+                      .isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    AProductTitleText(
+                      title: controller.selectedVariation.value.description ?? '',
+                      smallSize: true,
+                      maxlines: 4,
+                    ),
+                  ],
                 ],
               ),
             ),
-
           const SizedBox(height: ASizes.spaceBtwItems),
-
-          // Attributes
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: product.productAttributes!
@@ -117,16 +84,15 @@ class AProductAttributes extends StatelessWidget {
                   (attribute) => Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Title
                       ASectionHeading(
-                          title: attribute.name ?? '', showActionbutton: false),
-
-                      const SizedBox(height: ASizes.spaceBtwItems / 2),
-
-                      // Attributes
+                        title: attribute.name ?? '',
+                        showActionbutton: false,
+                      ),
+                      const SizedBox(height: 8),
                       Obx(
                         () => Wrap(
                           spacing: 8,
+                          runSpacing: 8,
                           children: attribute.values!.map(
                             (attributeValue) {
                               final isSelected = controller
@@ -159,7 +125,6 @@ class AProductAttributes extends StatelessWidget {
                           ).toList(),
                         ),
                       ),
-
                       const SizedBox(height: ASizes.spaceBtwItems),
                     ],
                   ),

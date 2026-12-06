@@ -1,5 +1,3 @@
-import 'package:aurakart/common/widgets/appbar/appbar.dart';
-import 'package:aurakart/common/widgets/images/rounded_image.dart';
 import 'package:aurakart/common/widgets/products/favourite_icon/favourite_icon.dart';
 import 'package:aurakart/features/shop/controllers/product/images_controller.dart';
 import 'package:aurakart/features/shop/models/product_model.dart';
@@ -10,8 +8,10 @@ import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:iconsax/iconsax.dart';
 
-class AProductImageSlider extends StatelessWidget {
+/// Swipeable PageView gallery with floating counter pill & 3D trigger.
+class AProductImageSlider extends StatefulWidget {
   const AProductImageSlider({
     super.key,
     required this.product,
@@ -20,120 +20,160 @@ class AProductImageSlider extends StatelessWidget {
   final ProductModel product;
 
   @override
+  State<AProductImageSlider> createState() => _AProductImageSliderState();
+}
+
+class _AProductImageSliderState extends State<AProductImageSlider> {
+  final PageController _pageController = PageController();
+  int _currentIndex = 0;
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final darkMode = AHelperFunctions.isDarkMode(context);
     final controller = Get.put(ImagesController());
-    final images = controller.getAllProductImages(product);
+    final images = controller.getAllProductImages(widget.product);
+    final surface = darkMode ? AColors.darkContainer : AColors.lightContainer;
+    final border = darkMode ? AColors.borderDark : AColors.borderPrimary;
+    final accent = darkMode ? AColors.primaryDark : AColors.primary;
+    final pillBg = darkMode ? AColors.dark : AColors.white;
 
     return Container(
-      color: darkMode ? AColors.darkerGrey : AColors.white,
+      height: 390,
+      width: double.infinity,
+      color: surface,
       child: Stack(
         children: [
-          /// Main Large Image — no artificial padding, full product visibility
-          SizedBox(
-            height: 380,
-            width: double.infinity,
-            child: Obx(
-              () {
-                final image = controller.selectedProductImage.value;
-                return GestureDetector(
-                  onTap: () => controller.showEnlargedImage(image),
+          /// Swipeable Full-Bleed PageView
+          PageView.builder(
+            controller: _pageController,
+            itemCount: images.isEmpty ? 1 : images.length,
+            onPageChanged: (index) {
+              setState(() => _currentIndex = index);
+              if (images.isNotEmpty) {
+                controller.selectedProductImage.value = images[index];
+              }
+            },
+            itemBuilder: (_, index) {
+              final img = images.isEmpty ? widget.product.thumbnail : images[index];
+              return GestureDetector(
+                onTap: () => controller.showEnlargedImage(img),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(28, 76, 28, 44),
                   child: CachedNetworkImage(
-                    imageUrl: image,
+                    imageUrl: img,
                     fit: BoxFit.contain,
                     progressIndicatorBuilder: (_, __, downloadProgress) =>
                         Center(
-                          child: CircularProgressIndicator(
-                            value: downloadProgress.progress,
-                            color: AColors.primary,
-                          ),
-                        ),
+                      child: CircularProgressIndicator(
+                        value: downloadProgress.progress,
+                        color: accent,
+                      ),
+                    ),
                     errorWidget: (_, __, ___) =>
                         const Icon(Icons.image_not_supported),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
 
-          /// Image Thumbnails strip
-          Positioned(
-            bottom: 8,
-            right: ASizes.defaultSpace,
-            left: ASizes.defaultSpace,
-            child: SizedBox(
-              height: 72,
-              child: ListView.separated(
-                itemCount: images.length,
-                shrinkWrap: true,
-                scrollDirection: Axis.horizontal,
-                physics: const AlwaysScrollableScrollPhysics(),
-                separatorBuilder: (_, __) =>
-                    const SizedBox(width: ASizes.spaceBtwItems / 2),
-                itemBuilder: (_, index) => Obx(
-                  () {
-                    final imageSelected =
-                        controller.selectedProductImage.value == images[index];
-                    return ARoundedImage(
-                      width: 68,
-                      imageUrl: images[index],
-                      isNetworkImage: true,
-                      fit: BoxFit.contain,
-                      backgroundColor:
-                          darkMode ? AColors.dark : AColors.lightContainer,
-                      border: Border.all(
-                        color: imageSelected
-                            ? AColors.primary
-                            : Colors.transparent,
-                        width: 2,
+          /// Top Floating Controls (Back + Saved)
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: ASizes.defaultSpace, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  GestureDetector(
+                    onTap: () => Get.back(),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: pillBg,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: border),
                       ),
-                      padding: const EdgeInsets.all(ASizes.xs),
-                      onPressed: () => controller.selectedProductImage.value =
-                          images[index],
-                    );
-                  },
-                ),
+                      child: Icon(
+                        Iconsax.arrow_left,
+                        size: 20,
+                        color:
+                            darkMode ? AColors.textWhite : AColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: pillBg,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: border),
+                    ),
+                    child: AFavouriteIcon(productId: widget.product.id),
+                  ),
+                ],
               ),
             ),
           ),
 
-          /// AR overlay button — compact, discoverable, bottom-right of image
+          /// Bottom-Left Image Counter Pill (e.g. 1 / 4)
+          if (images.length > 1)
+            Positioned(
+              bottom: 14,
+              left: ASizes.defaultSpace,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: pillBg,
+                  borderRadius: BorderRadius.circular(100),
+                  border: Border.all(color: border),
+                ),
+                child: Text(
+                  '${_currentIndex + 1} / ${images.length}',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ),
+            ),
+
+          /// Bottom-Right 3D / AR Pill
           Positioned(
-            bottom: 88,
+            bottom: 14,
             right: ASizes.defaultSpace,
             child: GestureDetector(
-              onTap: () => Get.to(() => ArProductScreen(product: product)),
+              onTap: () => Get.to(() => ArProductScreen(product: widget.product)),
               child: Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: ASizes.md, vertical: ASizes.sm),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.55),
-                  borderRadius: BorderRadius.circular(ASizes.borderRadiusLg),
+                  color: darkMode ? AColors.dark : AColors.buttonPrimary,
+                  borderRadius: BorderRadius.circular(100),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(Icons.threed_rotation_rounded,
-                        color: Colors.white, size: 16),
-                    SizedBox(width: 4),
-                    Text('AR · VR',
+                        color: AColors.white, size: 15),
+                    SizedBox(width: 5),
+                    Text(
+                      'View in 3D',
                       style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600),
+                        color: AColors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
-
-          /// Appbar Icons (back + wishlist)
-          AAppBar(
-            showBackArrow: true,
-            actions: [
-              AFavouriteIcon(productId: product.id),
-            ],
           ),
         ],
       ),

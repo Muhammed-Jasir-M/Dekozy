@@ -6,9 +6,7 @@ import 'package:aurakart/features/shop/controllers/brand_controller.dart';
 import 'package:aurakart/features/shop/controllers/category_controller.dart';
 import 'package:aurakart/features/shop/screens/search/search.dart';
 import 'package:aurakart/features/shop/screens/store/widgets/category_tab.dart';
-import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
-import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -17,49 +15,45 @@ class StoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final darkMode = AHelperFunctions.isDarkMode(context);
     final categories = CategoryController.instance.featuredCategories;
-    // Initialize so CategoryTab's brand sections work
     Get.put(BrandController());
 
     return DefaultTabController(
       length: categories.length,
       child: Scaffold(
         appBar: AAppBar(
-          title: Text('Store',
-              style: Theme.of(context).textTheme.headlineMedium),
-          actions: [
-            ACartCouterIcon(
-                iconColor: darkMode ? AColors.white : AColors.black),
+          title: Text(
+            'Store',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          actions: const [
+            ACartCouterIcon(),
           ],
         ),
         body: Column(
           children: [
-            // Search bar — outside SliverAppBar, so it gets proper constraints
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 ASizes.defaultSpace,
+                8,
                 ASizes.defaultSpace,
-                ASizes.defaultSpace,
-                0,
+                10,
               ),
               child: ASearchContainer(
                 text: 'Search in Store',
-                showBorder: true,
-                showBackground: false,
                 padding: EdgeInsets.zero,
-                onTap: () => Get.to(() => const SearchScreen()),
+                onTap: () => Get.to(
+                  () => const SearchScreen(),
+                  transition: Transition.fadeIn,
+                  duration: const Duration(milliseconds: 180),
+                ),
               ),
             ),
-
-            // Tab bar
             ATabBar(
               tabs: categories
                   .map((category) => Tab(child: Text(category.name)))
                   .toList(),
             ),
-
-            // Tab content
             Expanded(
               child: TabBarView(
                 children: categories

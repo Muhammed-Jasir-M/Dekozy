@@ -31,6 +31,7 @@ dependencies:
   crypto: ^3.0.6
   cached_network_image: ^3.3.1
   model_viewer_plus: ^1.9.1
+  camera: ^0.11.0+2
 
   # Product Specific
   carousel_slider: ^5.0.0
@@ -87,31 +88,33 @@ flutter:
     - assets/images/banners/
 
     - .env
-  
+
 # --------------- LOCAL FONTS ------------------ #
   fonts:
-    - family: Poppins
+    - family: DMSans
       fonts:
-        - asset: assets/fonts/poppins/Poppins-Light.ttf
+        - asset: assets/fonts/dm_sans/DMSans-Light.ttf
           weight: 300
-        - asset: assets/fonts/poppins/Poppins-Regular.ttf
+        - asset: assets/fonts/dm_sans/DMSans-Regular.ttf
           weight: 400
-        - asset: assets/fonts/poppins/Poppins-Italic.ttf
+        - asset: assets/fonts/dm_sans/DMSans-Italic.ttf
           style: italic
-        - asset: assets/fonts/poppins/Poppins-Medium.ttf
+        - asset: assets/fonts/dm_sans/DMSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/poppins/Poppins-MediumItalic.ttf
+        - asset: assets/fonts/dm_sans/DMSans-MediumItalic.ttf
           weight: 500
           style: italic
-        - asset: assets/fonts/poppins/Poppins-SemiBold.ttf
+        - asset: assets/fonts/dm_sans/DMSans-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/poppins/Poppins-Bold.ttf
-          weight: 800
+        - asset: assets/fonts/dm_sans/DMSans-Bold.ttf
+          weight: 700
 
 
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: "AppIcon"
-  image_path: "assets/logos/splash-black-logo.jpg"
+  image_path: "assets/logos/dekozy-app-icon.png"
+  adaptive_icon_background: "#18181B"
+  adaptive_icon_foreground: "assets/logos/dekozy-app-icon-fg.png"
   min_sdk_android: 21
   remove_alpha_ios: true

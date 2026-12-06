@@ -27,10 +27,6 @@ class NavigationMenu extends StatelessWidget {
   }
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Nav bar with sliding physics
-// ─────────────────────────────────────────────────────────────────────────────
-
 class _DekozyNavBar extends StatelessWidget {
   const _DekozyNavBar({required this.controller});
   final NavigationController controller;
@@ -38,106 +34,61 @@ class _DekozyNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
+    final bg = dark ? AColors.dark : AColors.white;
+    final border = dark ? AColors.borderDark : AColors.borderPrimary;
+
     return Container(
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF1E1E1E) : Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: dark ? Colors.white10 : Colors.black.withValues(alpha: 0.07),
-          ),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: dark ? 0.28 : 0.07),
-            blurRadius: 14,
-            offset: const Offset(0, -3),
-          ),
-        ],
+        color: bg,
+        border: Border(top: BorderSide(color: border, width: 1)),
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
           height: 64,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final tabWidth = constraints.maxWidth / 4;
-              return Stack(
-                children: [
-                  // Animated sliding pill
-                  Obx(() {
-                    final index = controller.selectedIndex.value;
-                    return AnimatedPositioned(
-                      duration: const Duration(milliseconds: 350),
-                      curve: Curves.fastOutSlowIn,
-                      top: 0,
-                      left: index * tabWidth,
-                      width: tabWidth,
-                      child: Center(
-                        child: Container(
-                          height: 3,
-                          width: 28,
-                          decoration: BoxDecoration(
-                            color: AColors.primary,
-                            borderRadius: const BorderRadius.vertical(
-                              bottom: Radius.circular(3),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                  // Icons Row
-                  Obx(
-                    () => Row(
-                      children: [
-                        _NavItem(
-                          icon: Iconsax.home,
-                          activeIcon: Iconsax.home_15,
-                          label: 'Home',
-                          selected: controller.selectedIndex.value == 0,
-                          dark: dark,
-                          onTap: () => controller.selectedIndex.value = 0,
-                        ),
-                        _NavItem(
-                          icon: Iconsax.shop,
-                          activeIcon: Iconsax.shop5,
-                          label: 'Store',
-                          selected: controller.selectedIndex.value == 1,
-                          dark: dark,
-                          onTap: () => controller.selectedIndex.value = 1,
-                        ),
-                        _NavItem(
-                          icon: Iconsax.heart,
-                          activeIcon: Iconsax.heart5,
-                          label: 'Wishlist',
-                          selected: controller.selectedIndex.value == 2,
-                          dark: dark,
-                          onTap: () => controller.selectedIndex.value = 2,
-                        ),
-                        _NavItem(
-                          icon: Iconsax.user,
-                          activeIcon: Iconsax.user,
-                          label: 'Profile',
-                          selected: controller.selectedIndex.value == 3,
-                          dark: dark,
-                          onTap: () => controller.selectedIndex.value = 3,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              );
-            },
+          child: Obx(
+            () => Row(
+              children: [
+                _NavItem(
+                  icon: Iconsax.home_2,
+                  activeIcon: Iconsax.home_25,
+                  label: 'Home',
+                  selected: controller.selectedIndex.value == 0,
+                  dark: dark,
+                  onTap: () => controller.selectedIndex.value = 0,
+                ),
+                _NavItem(
+                  icon: Iconsax.shop,
+                  activeIcon: Iconsax.shop5,
+                  label: 'Store',
+                  selected: controller.selectedIndex.value == 1,
+                  dark: dark,
+                  onTap: () => controller.selectedIndex.value = 1,
+                ),
+                _NavItem(
+                  icon: Iconsax.heart,
+                  activeIcon: Iconsax.heart5,
+                  label: 'Saved',
+                  selected: controller.selectedIndex.value == 2,
+                  dark: dark,
+                  onTap: () => controller.selectedIndex.value = 2,
+                ),
+                _NavItem(
+                  icon: Iconsax.user,
+                  activeIcon: Iconsax.user,
+                  label: 'Account',
+                  selected: controller.selectedIndex.value == 3,
+                  dark: dark,
+                  onTap: () => controller.selectedIndex.value = 3,
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Single nav item
-// ─────────────────────────────────────────────────────────────────────────────
 
 class _NavItem extends StatelessWidget {
   const _NavItem({
@@ -158,61 +109,49 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = AColors.primary;
-    final inactive = dark ? Colors.white38 : Colors.black38;
+    final active = dark ? AColors.primaryDark : AColors.primary;
+    final inactive = dark ? AColors.textMutedDark : AColors.textSecondary;
 
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: SizedBox(
-          height: 64,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Animated icon switcher for smooth morphing
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                switchInCurve: Curves.easeOutBack,
-                switchOutCurve: Curves.easeIn,
-                transitionBuilder: (child, animation) {
-                  return ScaleTransition(
-                    scale: animation,
-                    child: child,
-                  );
-                },
-                child: Icon(
-                  selected ? activeIcon : icon,
-                  key: ValueKey(selected ? 1 : 0),
-                  color: selected ? active : inactive,
-                  size: selected ? 24 : 22,
-                ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOut,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              decoration: BoxDecoration(
+                color: selected
+                    ? active.withValues(alpha: dark ? 0.16 : 0.08)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(100),
               ),
-              const SizedBox(height: 4),
-              // Animated text style for smooth weight/color transition
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeInOut,
-                style: TextStyle(
-                  fontSize: selected ? 11 : 10,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  color: selected ? active : inactive,
-                  fontFamily: 'Poppins',
-                ),
-                child: Text(label, overflow: TextOverflow.ellipsis),
+              child: Icon(
+                selected ? activeIcon : icon,
+                color: selected ? active : inactive,
+                size: 21,
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                color: selected ? active : inactive,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Controller
-// ─────────────────────────────────────────────────────────────────────────────
 
 class NavigationController extends GetxController {
   static NavigationController get instance => Get.find();

@@ -1,8 +1,5 @@
 import 'package:aurakart/features/authentication/controllers/onboarding/onboarding_controller.dart';
 import 'package:aurakart/utils/constants/colors.dart';
-import 'package:aurakart/utils/constants/sizes.dart';
-import 'package:aurakart/utils/device/device_utility.dart';
-import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
 
 class OnBoardingSkip extends StatelessWidget {
@@ -10,22 +7,20 @@ class OnBoardingSkip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final darkMode = AHelperFunctions.isDarkMode(context);
-    
-    return Positioned(
-      top: ADeviceUtils.getAppBarHeight(),
-      right: ASizes.defaultSpace,
-      child: TextButton(
-        onPressed: () => OnBoardingController.instance.skipPage(),
-        style: TextButton.styleFrom(
-          foregroundColor: darkMode ? AColors.light : AColors.dark,
-          backgroundColor: darkMode
-              ? AColors.primary.withValues(alpha: 0.2)
-              : AColors.primary.withValues(alpha: 0.2),
-          textStyle: const TextStyle(fontSize: 16),
+    final darkMode = Theme.of(context).brightness == Brightness.dark;
+
+    return TextButton(
+      onPressed: () => OnBoardingController.instance.skipPage(),
+      style: TextButton.styleFrom(
+        foregroundColor:
+            darkMode ? AColors.textMutedDark : AColors.textSecondary,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        textStyle: const TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
         ),
-        child: const Text('Skip'),
       ),
+      child: const Text('Skip'),
     );
   }
 }

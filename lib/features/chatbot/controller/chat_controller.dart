@@ -1,11 +1,11 @@
+import 'package:aurakart/features/shop/controllers/product/product_controller.dart';
+import 'package:aurakart/features/shop/models/product_model.dart';
 import 'package:aurakart/utils/helpers/network_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:get/get.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 import '../models/chat_model.dart';
-
-import 'package:aurakart/features/shop/controllers/product/product_controller.dart';
 
 class ChatController extends GetxController {
   static ChatController get instance => Get.find();
@@ -16,31 +16,24 @@ class ChatController extends GetxController {
   final RxList<ChatModel> messages = <ChatModel>[].obs;
   final RxBool isLoading = false.obs;
 
+  int _activeRequestId = 0;
   ChatSession? _chatSession;
-  String _currentModelName = 'gemini-3.5-flash'; // Changed to match the user's advanced API key
+  String _currentModelName = 'gemini-3.5-flash';
 
   final String _systemInstruction = '''
-You are Dekozy's intelligent customer support AI. 
-Dekozy is a premium furniture and home decor e-commerce app. 
-Your personality: Concise, friendly, and helpful. You are an expert in interior design and Dekozy's catalog.
+You are Dekozy's shopping & interior design assistant.
+Dekozy is a home decor and furniture store (lighting, ceramics, sofas, tables, textiles, decor).
+Tone: warm, concise, direct, human. Never use markdown **asterisks**, bullet symbols, or AI buzzwords. Use plain short sentences.
 
-### OUR CATALOG & CATEGORIES:
-- Living Room: Luxury Sofas, Sectionals, Coffee Tables, TV Stands, Lounge Chairs.
-- Bedroom: Premium Beds, Mattresses, Nightstands, Dressers, Wardrobes.
-- Dining: Dining Tables, Dining Chairs, Bar Stools, Sideboards.
-- Lighting: Chandeliers, Floor Lamps, Table Lamps, Pendant Lights.
-- Decor: Rugs, Mirrors, Vases, Wall Art, Cushions.
+Capabilities you can guide users on:
+- Product recommendations by room, budget, color, or material using the live inventory below.
+- 3D / AR Camera preview on any product page ("View in 3D" -> "AR Camera").
+- Checkout with Stripe cards or Cash on Delivery, saved items (Wishlist), and live order tracking.
 
-### OUR CORE FEATURES:
-- AR/VR Viewer: Users can tap the "View in AR/VR" button on any product page to see exactly how the furniture fits in their room using their phone's camera!
-- Seamless Checkout: We support Stripe (Credit/Debit Cards) and Cash on Delivery (COD).
-- Personalization: Users can save items to their Wishlist, manage multiple shipping addresses, and track order status in real-time.
-
-### RULES:
-- STRICTLY DO NOT USE MARKDOWN. Do NOT use **asterisks** for bolding (e.g. write Dekozy, never **Dekozy**). Return plain text only.
-- Focus entirely on helping users shop for furniture, recommend products based on their style, track orders, or explain how to use the AR/VR features. 
-- Do not mention technical developer terms or UI architecture like "fluid navigation" or "themes".
-- If a user asks a question unrelated to furniture, shopping, or support, politely guide them back to our store.
+CRITICAL PRODUCT CARD RULE:
+Whenever you mention, recommend, or answer about one or more specific products from the LIVE STORE INVENTORY below, include the exact tag [[PRODUCT:<id>]] on its own line at the end of your reply (maximum 3 tags per reply).
+Never invent product IDs or prices that are not in the inventory. Only use IDs listed below.
+If the user asks something off-topic, briefly steer back to Dekozy products or interior styling.
 ''';
 
   @override
@@ -53,7 +46,7 @@ Your personality: Concise, friendly, and helpful. You are an expert in interior 
         if (scrollController.hasClients) {
           scrollController.animateTo(
             scrollController.position.maxScrollExtent,
-            duration: const Duration(milliseconds: 300),
+            duration: const Duration(milliseconds: 280),
             curve: Curves.easeOut,
           );
         }
@@ -66,11 +59,17 @@ Your personality: Concise, friendly, and helpful. You are an expert in interior 
     messages.add(
       ChatModel(
         isPrompt: false,
-        message: "Hello! I'm Dekozy's AI assistant. How can I help you today?",
+        message:
+            'Hi! I\'m your Dekozy assistant. Ask me for room ideas, product details, or budget picks.',
         time: DateTime.now(),
       ),
     );
-    _chatSession = null; // Force a fresh session on next message
+    _chatSession = null;
+  }
+
+  List<ProductModel> _allCatalogProducts() {
+    if (!Get.isRegistered<ProductController>()) return [];
+    return ProductController.instance.featuredProducts;
   }
 
   void _initSessionWithModel(String modelName, String apiKey) {
@@ -80,35 +79,74 @@ Your personality: Concise, friendly, and helpful. You are an expert in interior 
         apiKey: apiKey,
       );
 
-      String liveProductsContext = "";
-      try {
-        if (Get.isRegistered<ProductController>()) {
-          final productCtrl = ProductController.instance;
-          if (productCtrl.featuredProducts.isNotEmpty) {
-            liveProductsContext = "\n\n### LIVE STORE INVENTORY (USE THIS TO RECOMMEND PRODUCTS):\nHere are the exact products currently available in the database, with their live prices.\n";
-            for (var p in productCtrl.featuredProducts) {
-              final price = productCtrl.getProductPrice(p);
-              final stock = p.stock > 0 ? 'In Stock' : 'Out of Stock';
-              liveProductsContext += "- ${p.title} (Brand: ${p.brand?.name ?? 'Dekozy'}) - Price: \$${price} - Status: $stock\n";
-            }
-          }
+      final products = _allCatalogProducts();
+      String liveProductsContext = '';
+      if (products.isNotEmpty) {
+        final buf = StringBuffer(
+          '\n\n### LIVE STORE INVENTORY (USE EXACT ID IN [[PRODUCT:<id>]]):\n',
+        );
+        for (final p in products) {
+          final price = ProductController.instance.getProductPrice(p);
+          final stock = p.stock > 0 ? 'In Stock (${p.stock})' : 'Out of Stock';
+          final desc = (p.description ?? '').replaceAll('\n', ' ').trim();
+          final shortDesc = desc.length > 110 ? '${desc.substring(0, 110)}...' : desc;
+          buf.writeln(
+            '- ID: ${p.id} | Title: ${p.title} | Brand: ${p.brand?.name ?? 'Dekozy'} | Price: ₹$price | Status: $stock | Info: $shortDesc',
+          );
         }
-      } catch (e) {
-        debugPrint("Could not fetch live products for AI context: $e");
+        liveProductsContext = buf.toString();
       }
 
       final completeSystemInstruction = _systemInstruction + liveProductsContext;
 
-      // We pass the training instructions as the first hidden history context 
-      // instead of using systemInstruction parameter, ensuring it works on ALL model versions.
       _chatSession = model.startChat(history: [
         Content.text('System Context: $completeSystemInstruction'),
-        Content.model([TextPart('Understood. I am ready to help users of Dekozy.')]),
+        Content.model([
+          TextPart('Understood. I will answer concisely and attach [[PRODUCT:id]] tags from the live inventory when recommending products.')
+        ]),
       ]);
       _currentModelName = modelName;
     } catch (e) {
-      debugPrint('Error initializing session: \$e');
+      debugPrint('Error initializing session: $e');
     }
+  }
+
+  /// Extracts [[PRODUCT:<id>]] tags and returns (cleanText, matchedProducts).
+  (String, List<ProductModel>) _parseProductsFromReply(String raw) {
+    final regex = RegExp(r'\[\[PRODUCT:([^\]]+)\]\]');
+    final catalog = _allCatalogProducts();
+    final matched = <ProductModel>[];
+    final seenIds = <String>{};
+
+    for (final match in regex.allMatches(raw)) {
+      final id = match.group(1)?.trim() ?? '';
+      if (id.isEmpty || seenIds.contains(id)) continue;
+      final found = catalog.firstWhereOrNull((p) => p.id == id);
+      if (found != null) {
+        matched.add(found);
+        seenIds.add(id);
+      }
+    }
+
+    final cleanText = raw
+        .replaceAll(regex, '')
+        .replaceAll(RegExp(r'\n{3,}'), '\n\n')
+        .trim();
+
+    return (cleanText, matched);
+  }
+
+  void stopGenerating() {
+    if (!isLoading.value) return;
+    _activeRequestId++;
+    isLoading.value = false;
+    messages.add(
+      ChatModel(
+        isPrompt: false,
+        message: 'Stopped.',
+        time: DateTime.now(),
+      ),
+    );
   }
 
   @override
@@ -119,7 +157,7 @@ Your personality: Concise, friendly, and helpful. You are an expert in interior 
 
   Future<void> sendMessage() async {
     final message = promptController.text.trim();
-    if (message.isEmpty) return;
+    if (message.isEmpty || isLoading.value) return;
 
     final key1 = dotenv.env['GEMINI_API_KEY_1'] ?? '';
     final key2 = dotenv.env['GEMINI_API_KEY_2'] ?? '';
@@ -128,7 +166,8 @@ Your personality: Concise, friendly, and helpful. You are an expert in interior 
       messages.add(
         ChatModel(
           isPrompt: false,
-          message: "My API keys are not configured yet! Please add GEMINI_API_KEY_1 to the .env file.",
+          message:
+              'API keys are not configured yet. Add GEMINI_API_KEY_1 to .env.',
           time: DateTime.now(),
         ),
       );
@@ -136,6 +175,7 @@ Your personality: Concise, friendly, and helpful. You are an expert in interior 
     }
 
     final activeKey = key1.isNotEmpty ? key1 : key2;
+    final requestId = ++_activeRequestId;
 
     messages.add(
       ChatModel(
@@ -151,81 +191,68 @@ Your personality: Concise, friendly, and helpful. You are an expert in interior 
     try {
       final isConnected = await NetworkManager.instance.isConnected();
       if (!isConnected) {
-        throw Exception("No internet connection.");
+        throw Exception('No internet connection.');
       }
 
       if (_chatSession == null) {
         _initSessionWithModel(_currentModelName, activeKey);
       }
 
+      GenerateContentResponse? response;
       try {
-        final response = await _chatSession?.sendMessage(Content.text(message));
-        if (response != null && response.text != null) {
-          messages.add(
-            ChatModel(
-              isPrompt: false,
-              message: response.text!.trim(),
-              time: DateTime.now(),
-            ),
-          );
-        }
+        response = await _chatSession?.sendMessage(Content.text(message));
       } catch (e) {
         final errorString = e.toString().toLowerCase();
-        
-        // 1. Handle Model Not Found or 503 Overloaded Error (Fallback to gemini-3.5-flash-lite)
-        if (errorString.contains('not found') || errorString.contains('not supported') || errorString.contains('503') || errorString.contains('unavailable')) {
-          debugPrint("Model \$_currentModelName not supported or overloaded. Falling back to gemini-3.5-flash-lite...");
+        if (errorString.contains('not found') ||
+            errorString.contains('not supported') ||
+            errorString.contains('503') ||
+            errorString.contains('unavailable')) {
           _initSessionWithModel('gemini-3.5-flash-lite', activeKey);
-          
-          // Retry with gemini-3.5-flash-lite
-          final retryResponse = await _chatSession?.sendMessage(Content.text(message));
-          if (retryResponse != null && retryResponse.text != null) {
-            messages.add(
-              ChatModel(
-                isPrompt: false,
-                message: retryResponse.text!.trim(),
-                time: DateTime.now(),
-              ),
-            );
-          }
-        } 
-        // 2. Handle Rate Limit Error (Fallback to Key 2)
-        else if (errorString.contains('429') && key2.isNotEmpty && key1.isNotEmpty) {
-          debugPrint("Key 1 quota exceeded, falling back to Key 2...");
+          response = await _chatSession?.sendMessage(Content.text(message));
+        } else if (errorString.contains('429') &&
+            key2.isNotEmpty &&
+            key1.isNotEmpty) {
           _initSessionWithModel(_currentModelName, key2);
-          
-          final retryResponse = await _chatSession?.sendMessage(Content.text(message));
-          if (retryResponse != null && retryResponse.text != null) {
-            messages.add(
-              ChatModel(
-                isPrompt: false,
-                message: retryResponse.text!.trim(),
-                time: DateTime.now(),
-              ),
-            );
-          }
+          response = await _chatSession?.sendMessage(Content.text(message));
         } else {
-          debugPrint("============= GEMINI API ERROR =============\n$e\n=========================================");
-
           rethrow;
         }
       }
-    } catch (e) {
-      debugPrint("============= FINAL CAUGHT ERROR =============\n$e\n=========================================");
 
+      // Ignore response if user tapped Stop while waiting
+      if (requestId != _activeRequestId) return;
+
+      final rawText = response?.text?.trim();
+      if (rawText != null && rawText.isNotEmpty) {
+        final (cleanText, matchedProducts) = _parseProductsFromReply(rawText);
+        messages.add(
+          ChatModel(
+            isPrompt: false,
+            message: cleanText.isEmpty ? 'Here is what I found:' : cleanText,
+            time: DateTime.now(),
+            products: matchedProducts,
+          ),
+        );
+      }
+    } catch (e) {
+      if (requestId != _activeRequestId) return;
       messages.add(
         ChatModel(
           isPrompt: false,
-          message: "Sorry, I couldn't process that right now. (\$e)",
+          message: 'Sorry, I couldn\'t process that right now. ($e)',
           time: DateTime.now(),
         ),
       );
     } finally {
-      isLoading.value = false;
+      if (requestId == _activeRequestId) {
+        isLoading.value = false;
+      }
     }
   }
 
   void clearChat() {
+    _activeRequestId++;
+    isLoading.value = false;
     _initializeChatUI();
   }
 }

@@ -7,48 +7,44 @@ import 'package:get/get.dart';
 
 class ASocialButtons extends StatelessWidget {
   const ASocialButtons({super.key});
-  
+
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(LoginController());
-    
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        /// Google Sign In Button
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: AColors.grey),
-            borderRadius: BorderRadius.circular(100),
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    return SizedBox(
+      width: double.infinity,
+      child: OutlinedButton(
+        onPressed: () => controller.googleSignIn(),
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(vertical: 15),
+          side: BorderSide(
+            color: dark ? AColors.borderDark : AColors.borderPrimary,
           ),
-          child: IconButton(
-            onPressed: () => controller.googleSignIn(),
-            icon: const Image(
-              width: ASizes.iconMd,
-              height: ASizes.iconMd,
+          backgroundColor: dark ? AColors.darkContainer : AColors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(ASizes.buttonRadius),
+          ),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Image(
+              width: 20,
+              height: 20,
               image: AssetImage(AImages.google),
             ),
-          ),
-        ),
-
-        const SizedBox(width: ASizes.spaceBtwItems),
-
-        /// Facebook Sign In Button
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: AColors.grey),
-            borderRadius: BorderRadius.circular(100),
-          ),
-          child: IconButton(
-            onPressed: () {},
-            icon: const Image(
-              width: ASizes.iconMd,
-              height: ASizes.iconMd,
-              image: AssetImage(AImages.facebook),
+            const SizedBox(width: 10),
+            Text(
+              'Continue with Google',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
             ),
-          ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

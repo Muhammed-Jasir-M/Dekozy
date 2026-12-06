@@ -1,5 +1,4 @@
 import 'package:aurakart/utils/constants/colors.dart';
-import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:flutter/material.dart';
 
 class ASettingsMenuTile extends StatelessWidget {
@@ -19,18 +18,22 @@ class ASettingsMenuTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark ? AColors.primaryDark : AColors.primary;
+
     return ListTile(
-      contentPadding: EdgeInsets.symmetric(horizontal: ASizes.sm),
-      // Icon
-      leading: Icon(
-        icon,
-        size: 28,
-        color: AColors.primary,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: accent.withValues(alpha: dark ? 0.14 : 0.08),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, size: 20, color: accent),
       ),
-      // Title
       title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-      // Sub-Title
-      subtitle: Text(subtitle, style: Theme.of(context).textTheme.labelMedium),
+      subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
       trailing: trailing,
       onTap: onTap,
     );

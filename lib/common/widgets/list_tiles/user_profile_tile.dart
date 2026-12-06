@@ -18,52 +18,43 @@ class AUserProfileTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = UserController.instance;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark ? AColors.primaryDark : AColors.primary;
 
     return ListTile(
-      // User Image
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       leading: Obx(
-        () {
-          return controller.profileLoading.value
-              ? AShimmerEffect(width: 50, height: 50, radius: 50)
-              : ACircularImage(
-                  image: controller.user.value.profilePicture.isNotEmpty
-                      ? controller.user.value.profilePicture
-                      : AImages.user,
-                  isNetworkImage:
-                      controller.user.value.profilePicture.isNotEmpty
-                          ? true
-                          : false,
-                  width: 50,
-                  height: 50,
-                  padding: 0,
-                );
-        },
-      ),
-
-      // Name
-      title: Obx(
         () => controller.profileLoading.value
-            ? AShimmerEffect(width: 100, height: 20)
-            : Text(
-                controller.user.value.fullName,
-                style: Theme.of(context)
-                    .textTheme
-                    .headlineSmall!
-                    .apply(color: AColors.white),
+            ? const AShimmerEffect(width: 52, height: 52, radius: 52)
+            : ACircularImage(
+                image: controller.user.value.profilePicture.isNotEmpty
+                    ? controller.user.value.profilePicture
+                    : AImages.user,
+                isNetworkImage:
+                    controller.user.value.profilePicture.isNotEmpty,
+                width: 52,
+                height: 52,
+                padding: 0,
               ),
       ),
-
-      // Email
-      subtitle: Text(
-        controller.user.value.email,
-        style:
-            Theme.of(context).textTheme.bodyMedium!.apply(color: AColors.white),
+      title: Obx(
+        () => controller.profileLoading.value
+            ? const AShimmerEffect(width: 110, height: 18)
+            : Text(
+                controller.user.value.fullName,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
       ),
-
-      // Edit Icon
+      subtitle: Obx(
+        () => Text(
+          controller.user.value.email,
+          style: Theme.of(context).textTheme.bodySmall,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
       trailing: IconButton(
         onPressed: onPressed,
-        icon: const Icon(Iconsax.edit, color: AColors.white),
+        icon: Icon(Iconsax.edit, color: accent, size: 20),
       ),
     );
   }

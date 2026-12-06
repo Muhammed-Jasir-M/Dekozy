@@ -1,13 +1,13 @@
 flutter_native_splash:
-  color: "#F6F6F6"
-  color_dark: "#272727"
-  image: assets/logos/splash-black-logo.jpg
-  image_dark: assets/logos/splash-white-logo.jpg
+  color: "#FAF9F6"
+  color_dark: "#18181B"
+  image: assets/logos/dekozy-logo-light.png
+  image_dark: assets/logos/dekozy-logo-dark.png
 
   android_12:
-    color: "#F6F6F6"
-    color_dark: "#272727"
-    image: assets/logos/splash-black-logo.jpg
-    image_dark: assets/logos/splash-white-logo.jpg
+    color: "#FAF9F6"
+    color_dark: "#18181B"
+    image: assets/logos/dekozy-logo-light.png
+    image_dark: assets/logos/dekozy-logo-dark.png
 
   web: false

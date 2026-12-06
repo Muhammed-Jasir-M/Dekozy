@@ -1,12 +1,9 @@
 import 'package:aurakart/common/styles/spacing_styles.dart';
-import 'package:aurakart/features/authentication/screens/login/login.dart';
-import 'package:aurakart/utils/constants/image_strings.dart';
+import 'package:aurakart/utils/constants/colors.dart';
 import 'package:aurakart/utils/constants/sizes.dart';
 import 'package:aurakart/utils/constants/text_strings.dart';
-import 'package:aurakart/utils/helpers/helper_functions.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:lottie/lottie.dart';
+import 'package:iconsax/iconsax.dart';
 
 class SuccessScreen extends StatelessWidget {
   const SuccessScreen({
@@ -22,40 +19,54 @@ class SuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final accent = dark ? AColors.primaryDark : AColors.primary;
+
     return SafeArea(
       child: Scaffold(
         body: SingleChildScrollView(
           child: Padding(
             padding: ASpacingStyle.paddingwithAppBarHeight * 2,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                /// Image
-                Lottie.asset(
-                  image,
-                  width: AHelperFunctions.screenWidth() * 0.6,
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 40),
+                  decoration: BoxDecoration(
+                    color: dark ? AColors.darkContainer : AColors.lightContainer,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: dark ? AColors.borderDark : AColors.borderPrimary,
+                    ),
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 72,
+                      height: 72,
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Icon(Iconsax.tick_circle, size: 36, color: accent),
+                    ),
+                  ),
                 ),
-
                 const SizedBox(height: ASizes.spaceBtwSections),
-
-                // Title
                 Text(
                   title,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineLarge,
                 ),
-
                 const SizedBox(height: ASizes.spaceBtwItems),
-
-                /// Sub-Title
                 Text(
                   subTitle,
-                  style: Theme.of(context).textTheme.labelMedium,
-                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: dark
+                            ? AColors.textMutedDark
+                            : AColors.textSecondary,
+                      ),
                 ),
-
                 const SizedBox(height: ASizes.spaceBtwSections),
-
-                // Continue Button
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
